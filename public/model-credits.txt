@@ -1,0 +1,4 @@
+BMW M3 GTR
+Model file supplied by the project owner. Author, source and license: not yet recorded.
+Prepared for the web: scaled, corrupted vertices removed, materials adjusted, compressed.
+Unofficial fan project. Not affiliated with or endorsed by EA or BMW.
