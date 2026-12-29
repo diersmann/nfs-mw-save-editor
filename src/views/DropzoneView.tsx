@@ -1,3 +1,4 @@
+import { LandingGuide } from '../components/LandingGuide';
 import { Showroom } from '../components/Showroom';
 import { useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -33,9 +34,9 @@ export function DropzoneView() {
       <main className="launch">
         <Showroom />
         <div>
-          <h1>Most Wanted save editor</h1>
+          <h1>NFS Most Wanted (2005) save editor</h1>
           <p className="mt-3 mb-7 text-ink-2 leading-relaxed">
-            Change your cash, cars, bounty and Blacklist progress, then export a new copy. For the 2005 PC version, v1.3 or Black Edition.
+            Change your cash, cars, bounty and Blacklist progress, then export a new copy. Free, for the PC version, v1.3 or Black Edition.
           </p>
           {loadError && (
             <div className="mb-4">
@@ -81,6 +82,7 @@ export function DropzoneView() {
           </p>
         </div>
       </main>
+      <LandingGuide />
     </div>
   );
 }

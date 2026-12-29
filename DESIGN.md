@@ -23,7 +23,7 @@ colors:
 # MW Save Editor
 
 ## Import
-The interactive race coupe sits beside the title, file picker and save location. Below 960px it moves above them. The car is a supplied model, prepared by `scripts/car.py` without design changes.
+The interactive race coupe sits beside the title, file picker and save location. Below 960px it moves above them. Further down, a short guide in ruled sections covers what can be changed, how to do it and common questions; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes.
 
 ## Editor
 Content sits directly on the page background. No cards, gradients or nested panels; group with space, headings and hairline rules. Keep Export reachable in the sticky header. Below 1280px, navigation gets its own row. Career figures are one plain row under the header.
