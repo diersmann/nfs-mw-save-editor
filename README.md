@@ -54,9 +54,13 @@ The build writes the opening screen into `index.html` so search engines can read
 SITE_URL=https://example.com npm run build
 ```
 
-## Credits
+## License and credits
+
+The code is available under the [MIT License](LICENSE). The 3D car, images of it and the fonts are not covered by it and keep their own licenses.
 
 The 3D car is based on ["BMW M3 GTR - NFS MW"](https://sketchfab.com/3d-models/bmw-m3-gtr-nfs-mw-d90658fa572a48d7b4fff084f354bbde) by Q.SARDOR, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [model-credits.txt](public/model-credits.txt) for the changes.
+
+The fonts are [Archivo](https://github.com/Omnibus-Type/Archivo) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the [SIL Open Font License 1.1](https://openfontlicense.org).
 
 Unofficial fan project. Not affiliated with or endorsed by EA or BMW.
 
