@@ -266,6 +266,7 @@ function Footer() {
         }} />
       <Button variant="link" onClick={() => input.current?.click()}>Open another save</Button>
       <Button variant="link" onClick={closeSave}>Close this save</Button>
+      <p className="dim">Back up your save before you replace it. The author takes no responsibility for corrupted or broken saves.</p>
     </footer>
   );
 }

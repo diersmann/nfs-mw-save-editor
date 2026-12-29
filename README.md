@@ -25,6 +25,9 @@ You can see the old and new value of every edit before you export. Bytes the edi
 
 ## Edit a save
 
+> [!WARNING]
+> Back up your save before you edit it. You use this editor at your own risk. The author takes no responsibility for corrupted or broken saves.
+
 1. Close the game and back up your save folder.
 2. Open the save from `Documents\NFS Most Wanted\<alias>\<alias>`. It has no file extension.
 3. Make your changes and export the new copy.
