@@ -42,6 +42,12 @@ npm test
 
 ## Deployment
 
+Every push to `main` is tested and built by [GitHub Actions](.github/workflows/deploy.yml). If that passes, the built site goes to the `site` branch, and the server installs it within about a minute. The server only makes outgoing requests, so GitHub needs no access to it.
+
+To set up a Debian server, copy the [deploy](deploy) folder to it and run `sh install.sh` there as root. To see past deployments, run `journalctl -u nfs-site`.
+
+To build it yourself:
+
 ```sh
 npm run build
 ```
