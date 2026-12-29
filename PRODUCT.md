@@ -22,7 +22,7 @@ The editor loads a PC career save (v1.3 / Black Edition, 63,596 bytes) in the br
 
 ## Operating Context
 - A desktop browser, used alongside the game's save folder. Players are advised to back up their save before replacing it.
-- The flow is to open a save (or the demo save), edit it across the tabs, check the changes, export, and replace the file in the save folder.
+- The flow is to open a save (or the demo save), edit it on one page, check the changes, export, and replace the file in the save folder.
 - Terms come from the game: alias, cash, bounty, heat, impound strikes, Junkman parts, markers, Blacklist and rivals.
 
 ## Capabilities and Constraints
@@ -30,9 +30,9 @@ The editor loads a PC career save (v1.3 / Black Edition, 63,596 bytes) in the br
 - Profile: alias (the game allows 7 characters; the save folder and file must match the alias), cash, and checksum status with repair.
 - Garage: per-car bounty, heat 1–5, impound strikes, escapes and busts; performance part tiers and Junkman flags; career and My Cars flags; swapping a car's model and adding cars (model IDs come from EA VLT Jenkins `hash32`).
 - Markers: a 59-slot backroom inventory of Junkman performance parts, visual parts, and police/bonus markers.
-- Blacklist: the current target from #15 to #1, plus the status of each of the 15 rivals.
+- Blacklist: the current target from #15 to #1, and the race wins and milestones for each of the 15 rivals.
 - Changes: a byte-level diff of the edits and a preview of the MD5 that will be written on export.
-- A structurally valid demo save is built in (`src/core/demoSave.ts`, opened with `?demo=1`) so anyone can try every tab.
+- A structurally valid demo save is built in (`src/core/demoSave.ts`, opened with `?demo=1`) so anyone can try everything.
 - Stack: React 19, TypeScript, Vite, Tailwind v4, and vitest for the core parser and serializer.
 
 ## Brand Commitments

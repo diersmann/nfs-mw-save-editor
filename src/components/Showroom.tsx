@@ -21,7 +21,7 @@ export function Showroom() {
       <canvas ref={canvas} tabIndex={reset ? 0 : -1} aria-hidden={!reset}
         aria-label="3D BMW M3 GTR. Drag or use arrow keys to rotate. Home resets the view." />
       {reset && <div className="viewer-actions">
-        <a className="text-xs underline underline-offset-4" href="/model-credits.txt" target="_blank" rel="noreferrer">Model credits</a>
+        <a href="/model-credits.txt" target="_blank" rel="noreferrer">Model credits</a>
         <span>Drag to rotate</span>
         <button type="button" onClick={reset} aria-label="Reset car view" title="Reset car view"><RotateCcw size={16} /></button>
       </div>}

@@ -1,40 +1,65 @@
 ---
 name: MW Save Editor
-description: A neutral charcoal workspace. White marks the main action, amber marks what you changed.
+description: Blue and white, after the M3 GTR's livery. The Blacklist runs down the left, the save sits on the right, and red marks what you changed.
 colors:
-  paper: "#141416"
-  sheet: "#1C1C1F"
-  band: "#232327"
-  ink: "#F4F4F2"
-  ink-2: "#CFCFCB"
-  mute: "#A3A39F"
-  rule: "#2C2C30"
-  rule-2: "#46464C"
-  bar: "#141416"
-  bar-2: "#2C2C30"
-  bar-mute: "#A3A39F"
-  delta: "#F0B44C"
-  delta-wash: "#3A2D14"
-  delta-hi: "#F7C876"
-  ok: "#74C997"
-  ok-wash: "#1C3226"
+  blue: "#1f2f86"
+  blue-deep: "#131c55"
+  blue-lift: "#3145ad"
+  blue-mid: "#8f9bd6"
+  blue-mid-hover: "#a5afe0"
+  blue-pale: "#d5dcfb"
+  blue-tint: "#eef1fb"
+  beaten: "#a9b4e6"
+  ground: "#e3e7eb"
+  sheet: "#ffffff"
+  key: "#d5dbe2"
+  key-hover: "#c1cad6"
+  track: "#c3cad3"
+  line: "#b4bcc7"
+  ink: "#0f1533"
+  dim: "#4a526f"
+  disabled: "#8b93a3"
+  change: "#c02914"
+  change-wash: "#fbdcd6"
+  change-on-blue: "#ffb3a3"
+  stripe: "#d7dce2"
+  shadow: "#00000040"
+typography:
+  display: { fontFamily: "Big Shoulders", fontWeight: 900 }
+  heading: { fontFamily: "Big Shoulders", fontWeight: 800, fontSize: "29px" }
+  body: { fontFamily: "Archivo", fontSize: "16px" }
+  data: { fontFamily: "JetBrains Mono", fontSize: "13px" }
+rounded:
+  key: "3px"
+  sheet: "4px"
 ---
 
 # MW Save Editor
 
-## Import
-The interactive race coupe sits beside the title, file picker and save location. Below 960px it moves above them. Further down, a short guide in ruled sections covers what can be changed, how to do it and common questions; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes.
+## Opening screen
+A full-width blue band with a very large title, the interactive M3 GTR in front of two slashes from its livery, and a white card with the file picker and save location. Below 1000px it stacks: title, car, card. A short guide in ruled sections follows; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes. `public/car.webp` is a transparent still of it, shown until the 3D view is ready.
 
 ## Editor
-Content sits directly on the page background. No cards, gradients or nested panels; group with space, headings and hairline rules. Keep Export reachable in the sticky header. Below 1280px, navigation gets its own row. Career figures are one plain row under the header.
+Everything is on one page, with no tabs.
 
-Use Archivo for everything, with tabular numerals for figures. JetBrains Mono is only for bytes, offsets and hashes. Labels are sentence case. Use icons only where they carry meaning a label does not.
+- **The wall.** All fifteen rivals, #1 at the top. The current one is white with a huge numeral; beaten ones are darker. Each shows race wins and milestones as have/need. Pressing a name makes them the next rival. It stays in view on wide screens and moves below the save under 1000px.
+- **The headline.** One sentence says what is still missing for the current rival: bounty first, then race wins, then milestones. The figures and their controls sit under it.
+- **The rest of the save.** Cash and backroom side by side, then the cars.
+- **The side panel.** Details open in a sheet from the right: a car, the backroom, all rivals, the list of changes. It is a native modal dialog. Escape, Done or a click outside closes it. Never open a second one on top.
+
+Cars are shown by name, make small and model large. Do not add photos of them.
+
+## Shortcuts
+Common jobs get one button next to the figure they change, like Add a Junkman set or Max every car. A button that would do nothing, or would not fit, is disabled. Everything can be undone one step at a time, so shortcuts never ask for confirmation.
 
 ## Color
-White fill is the primary action. Amber means "you changed this" and nothing else. Green is reserved for a valid checksum. Selection is a lighter neutral.
+Blue is the page's identity, the primary action and the selected value. Paler blue fills the levels below it. Near-black is for Export and fitted Junkman parts. Red means "you changed this", or that something is wrong, and nothing else.
+
+## Type
+Big Shoulders for names, headings and large figures. Archivo for everything you read or operate, with tabular numerals. JetBrains Mono only for bytes, offsets and hashes. Labels are sentence case.
 
 ## Review and recovery
-Show game values first and keep offsets, checksums and bytes inside Technical details. Count logical edits separately from changed bytes. Preserve the active file when a replacement fails validation and explain how to recover. Warn before discarding unexported work.
+A changed value shows what it was, next to it. Show game values first and keep offsets, checksums and bytes inside Technical details. Count logical edits separately from changed bytes. Preserve the active file when a replacement fails validation and explain how to recover. Warn before discarding unexported work. When part of a save can't be read safely, say so and leave it alone.
 
 ## Interaction
-Controls have 9px corners. Buttons and the drop area carry a faint light that follows a fine pointer; it is off for touch and reduced motion. Focus rings and selection never depend on it.
+Corners are 3 to 4px. The side panel has the only shadow. Motion is limited to the panel sliding in, meters filling and short color changes, all off for reduced motion.

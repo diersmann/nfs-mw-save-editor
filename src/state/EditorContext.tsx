@@ -7,7 +7,22 @@ import { getTotalBounty, parseSaveFile } from '../core/parser';
 import { serializeSaveFile } from '../core/serializer';
 import type { ByteDiffEntry, ChecksumInfo, SaveProfile } from '../core/types';
 
-export type EditorTab = 'profile' | 'garage' | 'markers' | 'blacklist' | 'inspector';
+/** What the side panel shows. */
+export type Panel =
+  | { kind: 'car'; slot: number }
+  | { kind: 'addCar' | 'backroom' | 'rivals' | 'changes' };
+
+interface History {
+  profile: SaveProfile | null;
+  past: SaveProfile[];
+  /** Edits with the same key in quick succession, like typing a number, undo as one. */
+  key?: string;
+  at: number;
+}
+
+const EMPTY: History = { profile: null, past: [], at: 0 };
+const UNDO_LIMIT = 200;
+const MERGE_MS = 1000;
 
 interface EditorContextValue {
   originalBuffer: Uint8Array | null;
@@ -16,8 +31,8 @@ interface EditorContextValue {
   profile: SaveProfile | null;
   warnings: string[];
   loadError: { message: string; details?: string } | null;
-  activeTab: EditorTab;
-  setActiveTab: (tab: EditorTab) => void;
+  panel: Panel | null;
+  setPanel: (panel: Panel | null) => void;
   patchedBuffer: Uint8Array | null;
   patchedChecksum: ChecksumInfo | null;
   byteDiffs: ByteDiffEntry[];
@@ -28,7 +43,9 @@ interface EditorContextValue {
   loadFile: (file: File) => Promise<void>;
   loadDemo: () => void;
   closeSave: () => void;
-  updateProfile: (updater: (prev: SaveProfile) => SaveProfile) => void;
+  updateProfile: (updater: (prev: SaveProfile) => SaveProfile, key?: string) => void;
+  canUndo: boolean;
+  undo: () => void;
   resetAll: () => void;
   exportSave: (forceRepair?: boolean) => void;
 }
@@ -38,10 +55,10 @@ const EditorContext = createContext<EditorContextValue | null>(null);
 export function EditorProvider({ children }: { children: React.ReactNode }) {
   const [originalBuffer, setOriginalBuffer] = useState<Uint8Array | null>(null);
   const [initialProfile, setInitialProfile] = useState<SaveProfile | null>(null);
-  const [profile, setProfile] = useState<SaveProfile | null>(null);
+  const [{ profile, past }, setHistory] = useState<History>(EMPTY);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<{ message: string; details?: string } | null>(null);
-  const [activeTab, setActiveTab] = useState<EditorTab>('profile');
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [isDemo, setIsDemo] = useState(false);
 
   const [lastExport, setLastExport] = useState<SaveProfile | null>(null);
@@ -69,10 +86,10 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     setLastExport(null);
     setOriginalBuffer(buffer);
     setInitialProfile(structuredClone(result.profile));
-    setProfile(result.profile);
+    setHistory({ ...EMPTY, profile: result.profile });
     setWarnings(result.warnings);
     setIsDemo(demoFlag);
-    setActiveTab('profile');
+    setPanel(null);
     window.scrollTo(0, 0);
   }, [dirty]);
 
@@ -103,10 +120,13 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     const params = new URLSearchParams(window.location.search);
     if (params.get('demo') === '1') {
       loadDemo();
-      const tab = params.get('tab') as EditorTab | null;
-      if (tab && ['profile', 'garage', 'markers', 'blacklist', 'inspector'].includes(tab)) {
-        setActiveTab(tab);
-      }
+      const panels: Record<string, Panel> = {
+        garage: { kind: 'car', slot: 0 },
+        markers: { kind: 'backroom' },
+        blacklist: { kind: 'rivals' },
+        inspector: { kind: 'changes' },
+      };
+      setPanel(panels[params.get('tab') ?? ''] ?? null);
     }
   }, [loadDemo]);
 
@@ -115,21 +135,32 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     setLastExport(null);
     setOriginalBuffer(null);
     setInitialProfile(null);
-    setProfile(null);
+    setHistory(EMPTY);
+    setPanel(null);
     setWarnings([]);
     setLoadError(null);
     setIsDemo(false);
   }, [dirty]);
 
-  const updateProfile = useCallback((updater: (prev: SaveProfile) => SaveProfile) => {
-    setProfile((prev) => (prev ? updater(prev) : prev));
+  const updateProfile = useCallback((updater: (prev: SaveProfile) => SaveProfile, key?: string) => {
+    const at = Date.now();
+    setHistory((h) => {
+      if (!h.profile) return h;
+      const next = updater(h.profile);
+      if (next === h.profile) return h;
+      const merge = key !== undefined && key === h.key && at - h.at < MERGE_MS;
+      return { profile: next, past: merge ? h.past : [...h.past, h.profile].slice(-UNDO_LIMIT), key, at };
+    });
   }, []);
 
+  const undo = useCallback(() => {
+    setHistory((h) => (h.past.length ? { profile: h.past[h.past.length - 1], past: h.past.slice(0, -1), at: 0 } : h));
+  }, []);
+
+  // One more edit in the history, so Undo brings everything back.
   const resetAll = useCallback(() => {
-    if (initialProfile && window.confirm('Revert all edits to the values in the original file?')) {
-      setProfile(structuredClone(initialProfile));
-    }
-  }, [initialProfile]);
+    if (initialProfile) updateProfile(() => structuredClone(initialProfile));
+  }, [initialProfile, updateProfile]);
 
   const patchedBuffer = useMemo(() => {
     if (!originalBuffer || !profile) return null;
@@ -173,8 +204,8 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       profile,
       warnings,
       loadError,
-      activeTab,
-      setActiveTab,
+      panel,
+      setPanel,
       patchedBuffer,
       patchedChecksum,
       changes,
@@ -186,6 +217,8 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       loadDemo,
       closeSave,
       updateProfile,
+      canUndo: past.length > 0,
+      undo,
       resetAll,
       exportSave,
     }),
@@ -195,7 +228,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       profile,
       warnings,
       loadError,
-      activeTab,
+      panel,
       patchedBuffer,
       patchedChecksum,
       changes,
@@ -207,6 +240,8 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       loadDemo,
       closeSave,
       updateProfile,
+      past.length,
+      undo,
       resetAll,
       exportSave,
     ],

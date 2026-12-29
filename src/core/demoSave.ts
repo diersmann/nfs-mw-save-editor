@@ -2,6 +2,7 @@ import { repairSaveChecksum } from './checksum';
 import {
   ACTIVE_CAR_HANDLE_OFFSET,
   ALIAS_OFFSET,
+  BLACKLIST_ROSTER,
   BLACKLIST_RANK_OFFSET,
   CAR_FLAG_CAREER,
   CAR_FLAG_PINK_SLIP,
@@ -20,6 +21,8 @@ import {
   REWARD_MARKERS_OFFSET,
   SAVE_FILE_SIZE,
 } from './constants';
+import { GAME_SECTION_OFFSET, RACE_STRIDE, RACE_TABLE_OFFSET, signGameSection } from './progress';
+import { RIVAL_RACES } from './rivalRaces';
 import { vltHash32 } from './vltHash';
 
 /**
@@ -158,6 +161,56 @@ export function createDemoSaveBuffer(): Uint8Array {
     view.setUint32(cBase + JUNKMAN_MASK_REL_OFFSET, c.junkmanMask, true);
   }
 
+  writeDemoProgress(buf, view);
   repairSaveChecksum(buf);
   return buf;
+}
+
+/** Everyone below Ming (#6) beaten, and a start made on Ming's races and milestones. */
+function writeDemoProgress(buf: Uint8Array, view: DataView) {
+  const wins = (rank: number) => rank > 6 ? BLACKLIST_ROSTER[rank - 1].racesRequired : rank === 6 ? 3 : 0;
+  const done = (rank: number) => rank > 6 ? BLACKLIST_ROSTER[rank - 1].milestonesRequired : rank === 6 ? 2 : 0;
+  const milestones = BLACKLIST_ROSTER.flatMap(({ rank }) =>
+    Array.from({ length: rank > 10 ? 3 : 4 }, (_, i) => ({ rank, done: i < done(rank) })));
+  const traps = BLACKLIST_ROSTER.flatMap(({ rank }) =>
+    Array.from({ length: rank > 10 ? 2 : 3 }, (_, i) => ({ rank, done: i < done(rank) - 4 })));
+
+  const base = GAME_SECTION_OFFSET;
+  buf.set([0x47, 0x61, 0x6d, 0x65], base + 0x10); // "Game"
+  view.setUint32(base + 0x24, milestones.length, true);
+  view.setUint32(base + 0x28, traps.length, true);
+  view.setUint32(base + 0x34, 4 + BLACKLIST_ROSTER.length * 8, true);
+
+  let at = base + 0x80;
+  const align = () => { at = base + ((at - base + 15) & ~15); };
+  for (const m of milestones) {
+    buf[at + 8] = m.done ? 4 : m.rank === 6 ? 2 : 1;
+    view.setUint16(at + 10, m.rank, true);
+    view.setFloat32(at + 12, 100, true);
+    view.setFloat32(at + 16, m.done ? 100 : 0, true);
+    at += 0x14;
+  }
+  align();
+  for (const t of traps) {
+    view.setUint16(at, t.done ? 5 : t.rank >= 6 ? 3 : 0, true);
+    view.setUint16(at + 2, t.rank, true);
+    view.setFloat32(at + 12, 60, true);
+    view.setFloat32(at + 16, t.done ? 60 : 0, true);
+    at += 0x14;
+  }
+  align();
+  view.setUint32(at, BLACKLIST_ROSTER.length, true);
+  at += 4;
+  for (const { rank } of BLACKLIST_ROSTER) {
+    [rank, 4, done(rank), wins(rank)].forEach((n, i) => view.setUint16(at + i * 2, n, true));
+    at += 8;
+  }
+  signGameSection(buf);
+
+  let race = RACE_TABLE_OFFSET;
+  RIVAL_RACES.forEach((hashes, i) => hashes.forEach((hash, n) => {
+    view.setUint32(race, hash, true);
+    view.setUint32(race + 4, n < wins(i + 1) ? 0xe : i + 1 >= 6 ? 0xc : 0, true);
+    race += RACE_STRIDE;
+  }));
 }

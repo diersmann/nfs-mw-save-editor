@@ -1,4 +1,4 @@
-import { CAR_FLAG_CAREER, CAR_FLAG_MY_CARS, CAR_FLAG_PINK_SLIP, MARKER_BY_ID, PERF_CATEGORIES, PERF_TIER_LABELS } from './constants';
+import { BLACKLIST_ROSTER, CAR_FLAG_CAREER, CAR_FLAG_MY_CARS, CAR_FLAG_PINK_SLIP, MARKER_BY_ID, PERF_CATEGORIES, PERF_TIER_LABELS } from './constants';
 import type { SaveProfile } from './types';
 
 export function describeChanges(original: SaveProfile, current: SaveProfile) {
@@ -11,6 +11,13 @@ export function describeChanges(original: SaveProfile, current: SaveProfile) {
   add('Alias', original.alias, current.alias);
   add('Cash', '$' + format(original.cash), '$' + format(current.cash));
   add('Blacklist target', '#' + original.currentBlacklistRank, '#' + current.currentBlacklistRank);
+  current.progress?.forEach((now, i) => {
+    const was = original.progress?.[i];
+    if (!was) return;
+    const { alias } = BLACKLIST_ROSTER[i];
+    add(alias + ' · Race wins', was.wins, now.wins);
+    add(alias + ' · Milestones', was.milestones, now.milestones);
+  });
   const active = (p: SaveProfile) => p.cars.find(c => c.handle === p.activeCarHandle);
   const name = (p: SaveProfile) => {
     const car = active(p);
