@@ -64,6 +64,8 @@ export function DropzoneView() {
               Documents\<wbr />NFS Most Wanted\<wbr />your alias. The save has the same name as that folder and no file extension.
             </p>
             <p>Files stay on your device. Export downloads a copy.</p>
+            <h3>Back up your save first</h3>
+            <p>You use this editor at your own risk. The author takes no responsibility for corrupted or broken saves.</p>
           </div>
         </div>
       </main>
