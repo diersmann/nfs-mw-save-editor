@@ -54,8 +54,7 @@ const OFFLINE = {
 
 const EditorContext = createContext<EditorContextValue | null>(null);
 
-/** `page` is the game whose page this is, or null on the home page. */
-export function EditorProvider({ page, children }: { page: GameId | null; children: React.ReactNode }) {
+export function EditorProvider({ children }: { children: React.ReactNode }) {
   const [game, setGame] = useState<OpenGame | null>(null);
   const [originalBuffer, setOriginalBuffer] = useState<Uint8Array | null>(null);
   const [initialProfile, setInitialProfile] = useState<BaseProfile | null>(null);
@@ -145,12 +144,13 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
     if (initialized.current) return;
     initialized.current = true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('demo') !== '1') return;
-    void loadDemo(page ?? 'most-wanted').then((module) => {
+    const demo = params.get('demo');
+    if (demo !== '1' && demo !== 'underground-2') return;
+    void loadDemo(demo === '1' ? 'most-wanted' : demo).then((module) => {
       const tab = params.get('tab');
       if (module && tab) setPanel(tab === 'inspector' ? { kind: 'changes' } : module.demoPanels?.[tab] ?? null);
     });
-  }, [loadDemo, page]);
+  }, [loadDemo]);
 
   const closeSave = useCallback(() => {
     if (dirty && !window.confirm('Close this save and discard your unexported changes?')) return;

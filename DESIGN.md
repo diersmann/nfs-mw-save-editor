@@ -36,8 +36,8 @@ rounded:
 
 # NFS Classics Save Editor
 
-## Opening screens
-Every page shares one layout: a full-width blue band with a very large title, two slashes from the M3 GTR's livery, and a white card with the file picker and save location. Under the title, the home page lists the games in large type, the Most Wanted page has the interactive M3 GTR, and the Underground 2 page says what you can change. Below 1000px it stacks. Only Most Wanted shows the car. A short guide in ruled sections follows; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes. `src/assets/car.webp` is a transparent still of it, shown until the 3D view is ready.
+## Opening screen
+One page for every game; the save that is opened decides which editor appears. A full-width blue band with a very large title, the interactive M3 GTR in front of two slashes from its livery, and a white card with the file picker and save locations. Below 1000px it stacks: title, car, card. A short guide in ruled sections follows; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes. `src/assets/car.webp` is a transparent still of it, shown until the 3D view is ready.
 
 ## Editor
 Everything is on one page, with no tabs. The top bar, messages, cash, side panel, list of changes and footer are shared. Each game brings its own wall, sections and panels.

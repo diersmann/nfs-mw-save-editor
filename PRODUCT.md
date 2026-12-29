@@ -23,7 +23,7 @@ The editor loads a PC career save in the browser and detects which game it belon
 ## Operating Context
 - A desktop browser, used alongside the game's save folder. Players are advised to back up their save before replacing it.
 - The flow is to open a save (or the demo save), edit it on one page, check the changes, export, and replace the file in the save folder.
-- Each game has its own page with its save location and guide. The home page lists the games and opens a save from any of them.
+- There is one landing page, built around Most Wanted. It opens a save from any supported game, and the save decides which editor appears.
 - Terms come from the game being edited: alias, bounty, heat, impound strikes, Junkman parts, markers, Blacklist and rivals in Most Wanted; driver name, career stage, performance levels and unique parts in Underground 2.
 
 ## Capabilities and Constraints
@@ -46,7 +46,7 @@ Every game
 - Stack: React 19, TypeScript, Vite, Tailwind v4, and vitest for the core parser and serializer.
 
 ## Brand Commitments
-- Name: **NFS Classics Save Editor** (`SITE_NAME` in `src/site.ts`).
+- Name: **NFS Classics Save Editor**.
 - It is a free, unofficial fan tool, not affiliated with or endorsed by EA. It must never present itself as an official EA or Need for Speed product or use their branding.
 - The voice is plain and factual and uses the game's own terms. It does not dwell on technical details the player didn't ask about.
 

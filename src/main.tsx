@@ -6,7 +6,7 @@ import './index.css';
 const root = document.getElementById('root')!;
 const app = (
   <StrictMode>
-    <App path={window.location.pathname} />
+    <App />
   </StrictMode>
 );
 

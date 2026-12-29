@@ -1,29 +1,17 @@
 import { EditorShell } from './components/EditorShell';
-import type { GameId } from './games/registry';
-import { HomePage } from './pages/HomePage';
-import { MostWantedPage } from './pages/MostWantedPage';
-import { Underground2Page } from './pages/Underground2Page';
-import { pageFor } from './site';
+import { Landing } from './components/Landing';
 import { EditorProvider, useEditor } from './state/EditorContext';
 
-const GAME_PAGES: Record<GameId, React.ComponentType> = {
-  'most-wanted': MostWantedPage,
-  'underground-2': Underground2Page,
-};
-
-function EditorRouter({ page }: { page: GameId | null }) {
+/** One landing page for every game. The save that gets opened decides which editor appears. */
+function EditorRouter() {
   const { game } = useEditor();
-
-  if (game) return <EditorShell />;
-  const Page = page ? GAME_PAGES[page] : HomePage;
-  return <Page />;
+  return game ? <EditorShell /> : <Landing />;
 }
 
-export function App({ path }: { path: string }) {
-  const page = pageFor(path).game;
+export function App() {
   return (
-    <EditorProvider page={page}>
-      <EditorRouter page={page} />
+    <EditorProvider>
+      <EditorRouter />
     </EditorProvider>
   );
 }

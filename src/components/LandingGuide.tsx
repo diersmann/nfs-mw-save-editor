@@ -1,7 +1,5 @@
-import { GameList } from '../components/GameList';
-
 /** What the editor does and how to use it, for people (and search engines) new to the page. */
-export function MostWantedGuide() {
+export function LandingGuide() {
   return (
     <div className="guide">
       <section aria-labelledby="edit-h">
@@ -54,9 +52,15 @@ export function MostWantedGuide() {
             </p>
           </div>
           <div>
+            <h3>Can I edit an Underground 2 save?</h3>
+            <p>
+              Yes. Open it the same way and the editor for that game appears. You can change your cash, driver name, career stage, performance parts and unique parts.
+            </p>
+          </div>
+          <div>
             <h3>Which versions work?</h3>
             <p>
-              PC saves from v1.3 and Black Edition. Console saves and the 2012 Most Wanted use different files and won’t open.
+              PC saves from Most Wanted v1.3 and Black Edition, and from Underground 2. Console saves and the 2012 Most Wanted use different files and won’t open.
             </p>
           </div>
           <div>
@@ -66,17 +70,16 @@ export function MostWantedGuide() {
         </div>
       </section>
 
-      <section aria-labelledby="more-h">
-        <h2 id="more-h">Other games</h2>
-        <GameList except="most-wanted" />
-      </section>
-
       <footer>
         <p>Unofficial fan project. Not affiliated with or endorsed by EA or BMW.</p>
         <p>
           3D car by{' '}
           <a href="https://sketchfab.com/3d-models/bmw-m3-gtr-nfs-mw-d90658fa572a48d7b4fff084f354bbde">Q.SARDOR</a>,{' '}
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, <a href="/model-credits.txt">modified</a>
+        </p>
+        <p>
+          Underground 2 save format research by{' '}
+          <a href="https://github.com/hackch/NFSU2-Savegame-Editor">hackch</a>
         </p>
       </footer>
     </div>

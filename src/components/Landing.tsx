@@ -1,19 +1,11 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { LandingGuide } from './LandingGuide';
+import { Showroom } from './Showroom';
+import { useRef, useState } from 'react';
 import { useEditor } from '../state/EditorContext';
 import { Button, Notice } from './ui';
 
-/** The opening screen every page shares: title and visual on the blue band, the file picker on a card. */
-export function Landing({ title, intro, visual, whereToFind, onDemo, children }: {
-  title: string;
-  intro: string;
-  /** Sits under the title. */
-  visual: ReactNode;
-  whereToFind?: ReactNode;
-  onDemo?: () => void;
-  /** The guide below the opening screen. */
-  children: ReactNode;
-}) {
-  const { loadFile, loadError } = useEditor();
+export function Landing() {
+  const { loadFile, loadDemo, loadError } = useEditor();
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -41,10 +33,10 @@ export function Landing({ title, intro, visual, whereToFind, onDemo, children }:
       <main className="launch">
         <div className="launch-grid">
           <div className="launch-title">
-            <h1>{title}</h1>
-            <p>{intro}</p>
+            <h1>NFS Most Wanted (2005) save editor</h1>
+            <p>Change your cash, cars, bounty and Blacklist progress, then export a new copy. Free, for the PC version, v1.3 or Black Edition.</p>
           </div>
-          {visual}
+          <Showroom />
           <div className="open-card" data-dragging={isDragging}>
             {loadError && (
               <Notice tone="error">
@@ -65,17 +57,22 @@ export function Landing({ title, intro, visual, whereToFind, onDemo, children }:
             <h2>{isDragging ? 'Drop to open' : 'Drop your save file here'}</h2>
             <div className="actions">
               <Button variant="primary" onClick={() => inputRef.current?.click()}>Choose save file</Button>
-              {onDemo && <Button onClick={onDemo}>Try a demo</Button>}
+              <Button onClick={() => void loadDemo('most-wanted')}>Try a demo</Button>
             </div>
             <h3>Where to find it</h3>
-            <p>{whereToFind ?? 'Pick your game to see where it keeps its saves, or to try a demo.'}</p>
+            <p>
+              Documents\<wbr />NFS Most Wanted\<wbr />your alias. The save has the same name as that folder and no file extension.
+            </p>
+            <p>
+              Underground 2 saves open here too. They are in %LOCALAPPDATA%\<wbr />NFS Underground 2\<wbr />your driver name.
+            </p>
             <p>Files stay on your device. Export downloads a copy.</p>
             <h3>Back up your save first</h3>
             <p>You use this editor at your own risk. The author takes no responsibility for corrupted or broken saves.</p>
           </div>
         </div>
       </main>
-      {children}
+      <LandingGuide />
     </div>
   );
 }
