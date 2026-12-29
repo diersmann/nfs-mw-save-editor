@@ -1,0 +1,14 @@
+[Unit]
+Description=Install the newest NFS save editor build
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=nfs-site
+ExecStart=/usr/local/bin/pull-site
+StateDirectory=nfs-site
+StateDirectoryMode=0755
+UMask=0022
+TimeoutStartSec=120
+NoNewPrivileges=yes

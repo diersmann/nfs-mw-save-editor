@@ -1,10 +1,19 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { computeByteDiff, type ByteDiffEntry } from '../core/diff';
 import { detectGame, gameById, type GameEntry, type GameId } from '../games/registry';
-import type { BaseProfile, Change, ChecksumRow, GameModule } from '../games/types';
+import type { BaseProfile, Change, ChecksumRow, GameModule, Panel } from '../games/types';
 
-/** The shared last tab, after the ones each game brings. */
-export const CHANGES_TAB = 'inspector';
+interface History {
+  profile: BaseProfile | null;
+  past: BaseProfile[];
+  /** Edits with the same key in quick succession, like typing a number, undo as one. */
+  key?: string;
+  at: number;
+}
+
+const EMPTY: History = { profile: null, past: [], at: 0 };
+const UNDO_LIMIT = 200;
+const MERGE_MS = 1000;
 
 interface OpenGame {
   entry: GameEntry;
@@ -19,8 +28,8 @@ interface EditorContextValue<P extends BaseProfile = BaseProfile> {
   profile: P | null;
   warnings: string[];
   loadError: { message: string; details?: string } | null;
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
+  panel: Panel | null;
+  setPanel: (panel: Panel | null) => void;
   patchedBuffer: Uint8Array | null;
   /** Checksums as stored in the opened file, and as they will be exported. */
   checksums: { original: ChecksumRow[]; patched: ChecksumRow[] };
@@ -31,7 +40,9 @@ interface EditorContextValue<P extends BaseProfile = BaseProfile> {
   loadFile: (file: File) => Promise<void>;
   loadDemo: (id: GameId) => Promise<unknown>;
   closeSave: () => void;
-  updateProfile: (updater: (prev: P) => P) => void;
+  updateProfile: (updater: (prev: P) => P, key?: string) => void;
+  canUndo: boolean;
+  undo: () => void;
   resetAll: () => void;
   exportSave: (forceRepair?: boolean) => void;
 }
@@ -48,10 +59,10 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
   const [game, setGame] = useState<OpenGame | null>(null);
   const [originalBuffer, setOriginalBuffer] = useState<Uint8Array | null>(null);
   const [initialProfile, setInitialProfile] = useState<BaseProfile | null>(null);
-  const [profile, setProfile] = useState<BaseProfile | null>(null);
+  const [{ profile, past }, setHistory] = useState<History>(EMPTY);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<{ message: string; details?: string } | null>(null);
-  const [activeTab, setActiveTab] = useState('');
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [isDemo, setIsDemo] = useState(false);
 
   const [lastExport, setLastExport] = useState<BaseProfile | null>(null);
@@ -80,10 +91,10 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
     setGame(game);
     setOriginalBuffer(buffer);
     setInitialProfile(structuredClone(result.profile));
-    setProfile(result.profile);
+    setHistory({ ...EMPTY, profile: result.profile });
     setWarnings(result.warnings);
     setIsDemo(demoFlag);
-    setActiveTab(game.module.tabs[0].id);
+    setPanel(null);
     window.scrollTo(0, 0);
     return true;
   }, [dirty]);
@@ -137,7 +148,7 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
     if (params.get('demo') !== '1') return;
     void loadDemo(page ?? 'most-wanted').then((module) => {
       const tab = params.get('tab');
-      if (tab && module && (tab === CHANGES_TAB || module.tabs.some((t) => t.id === tab))) setActiveTab(tab);
+      if (module && tab) setPanel(tab === 'inspector' ? { kind: 'changes' } : module.demoPanels?.[tab] ?? null);
     });
   }, [loadDemo, page]);
 
@@ -147,21 +158,32 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
     setGame(null);
     setOriginalBuffer(null);
     setInitialProfile(null);
-    setProfile(null);
+    setHistory(EMPTY);
+    setPanel(null);
     setWarnings([]);
     setLoadError(null);
     setIsDemo(false);
   }, [dirty]);
 
-  const updateProfile = useCallback((updater: (prev: BaseProfile) => BaseProfile) => {
-    setProfile((prev) => (prev ? updater(prev) : prev));
+  const updateProfile = useCallback((updater: (prev: BaseProfile) => BaseProfile, key?: string) => {
+    const at = Date.now();
+    setHistory((h) => {
+      if (!h.profile) return h;
+      const next = updater(h.profile);
+      if (next === h.profile) return h;
+      const merge = key !== undefined && key === h.key && at - h.at < MERGE_MS;
+      return { profile: next, past: merge ? h.past : [...h.past, h.profile].slice(-UNDO_LIMIT), key, at };
+    });
   }, []);
 
+  const undo = useCallback(() => {
+    setHistory((h) => (h.past.length ? { profile: h.past[h.past.length - 1], past: h.past.slice(0, -1), at: 0 } : h));
+  }, []);
+
+  // One more edit in the history, so Undo brings everything back.
   const resetAll = useCallback(() => {
-    if (initialProfile && window.confirm('Revert all edits to the values in the original file?')) {
-      setProfile(structuredClone(initialProfile));
-    }
-  }, [initialProfile]);
+    if (initialProfile) updateProfile(() => structuredClone(initialProfile));
+  }, [initialProfile, updateProfile]);
 
   const patchedBuffer = useMemo(() => {
     if (!game || !originalBuffer || !profile) return null;
@@ -186,7 +208,7 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = game.module.playerName(profile).trim() || profile.fileName || 'SAVE';
+      a.download = game.module.player.get(profile).trim() || profile.fileName || 'SAVE';
       document.body.appendChild(a);
       a.click();
       setLastExport(profile);
@@ -205,8 +227,8 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
       profile,
       warnings,
       loadError,
-      activeTab,
-      setActiveTab,
+      panel,
+      setPanel,
       patchedBuffer,
       checksums,
       changes,
@@ -217,6 +239,8 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
       loadDemo,
       closeSave,
       updateProfile,
+      canUndo: past.length > 0,
+      undo,
       resetAll,
       exportSave,
     }),
@@ -227,7 +251,7 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
       profile,
       warnings,
       loadError,
-      activeTab,
+      panel,
       patchedBuffer,
       checksums,
       changes,
@@ -238,6 +262,8 @@ export function EditorProvider({ page, children }: { page: GameId | null; childr
       loadDemo,
       closeSave,
       updateProfile,
+      past.length,
+      undo,
       resetAll,
       exportSave,
     ],

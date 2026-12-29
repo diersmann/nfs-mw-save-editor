@@ -1,6 +1,4 @@
-import { AppShell } from './components/AppShell';
-import { ChangesView } from './components/ChangesView';
-import { Spotlight } from './components/Spotlight';
+import { EditorShell } from './components/EditorShell';
 import type { GameId } from './games/registry';
 import { HomePage } from './pages/HomePage';
 import { MostWantedPage } from './pages/MostWantedPage';
@@ -14,26 +12,17 @@ const GAME_PAGES: Record<GameId, React.ComponentType> = {
 };
 
 function EditorRouter({ page }: { page: GameId | null }) {
-  const { game, activeTab } = useEditor();
+  const { game } = useEditor();
 
-  if (!game) {
-    const Page = page ? GAME_PAGES[page] : HomePage;
-    return <Page />;
-  }
-
-  const View = game.module.tabs.find((tab) => tab.id === activeTab)?.View ?? ChangesView;
-  return (
-    <AppShell>
-      <View />
-    </AppShell>
-  );
+  if (game) return <EditorShell />;
+  const Page = page ? GAME_PAGES[page] : HomePage;
+  return <Page />;
 }
 
 export function App({ path }: { path: string }) {
   const page = pageFor(path).game;
   return (
     <EditorProvider page={page}>
-      <Spotlight />
       <EditorRouter page={page} />
     </EditorProvider>
   );

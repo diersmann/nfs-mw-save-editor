@@ -19,6 +19,7 @@ import {
   REWARD_MARKER_STRIDE,
   REWARD_MARKERS_OFFSET,
 } from './constants';
+import { writeProgress } from './progress';
 import type { RewardMarkerEntry, SaveProfile } from './types';
 
 function markersEqual(a: RewardMarkerEntry[], b: RewardMarkerEntry[]): boolean {
@@ -91,6 +92,9 @@ export function serializeSaveFile(
       }
     }
   }
+
+  // 3. Race wins and milestones
+  writeProgress(out, originalBuffer, profile.progress);
 
   // 4. Car Identity & Per-Car Pursuit records
   for (const car of profile.cars) {

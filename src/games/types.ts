@@ -22,14 +22,10 @@ export interface ChecksumRow {
   computed: string;
 }
 
-/** One entry in the row of career figures under the header. */
-export interface Figure<P> {
-  label: string;
-  value: (profile: P) => number | string;
-  /** Shown instead of the plain value, e.g. "6/59". */
-  render?: (profile: P) => React.ReactNode;
-  /** `was` shows the old value; the default shows the difference. */
-  delta?: 'was';
+/** What the side panel shows. `changes` belongs to the shell; each game names its others. */
+export interface Panel {
+  kind: string;
+  slot?: number;
 }
 
 /** Everything the shared shell needs to edit one game's saves. Loaded on demand. */
@@ -39,15 +35,24 @@ export interface GameModule<P extends BaseProfile = BaseProfile> {
   serialize: (original: Uint8Array, profile: P, options?: { forceRepairChecksum?: boolean }) => Uint8Array;
   describeChanges: (original: P, current: P) => Change[];
   labelRegion: (offset: number) => string;
-  /** Folds repeated regions, such as marker slots, into one line of the Changes tab. */
-  foldRegion?: (region: string) => { label: string; filter: string; slot: number } | null;
   readChecksums: (buffer: Uint8Array) => ChecksumRow[];
   createDemo: () => { buffer: Uint8Array; fileName: string };
   /** The in-game name, which is also the name of the save file and its folder. */
-  playerName: (profile: P) => string;
-  /** What the game calls that name, for instructions. */
-  playerNameLabel: string;
-  figures: Figure<P>[];
-  /** Shown before the shared Changes tab. The first one opens with the save. */
-  tabs: Array<{ id: string; label: string; View: ComponentType }>;
+  player: {
+    /** What the game calls it. */
+    label: string;
+    maxLength: number;
+    get: (profile: P) => string;
+    set: (profile: P, name: string) => P;
+    /** Something to know about the name as it is now. */
+    note: (name: string, original: string) => string | null;
+  };
+  /** The blue column: where the career is. */
+  Wall: ComponentType;
+  /** The sections between the top bar and the footer. */
+  Editor: ComponentType;
+  /** The side panel the game has open, if any. */
+  OpenPanel: ComponentType;
+  /** Panels that `?demo=1&tab=...` can open. */
+  demoPanels?: Record<string, Panel>;
 }

@@ -1,5 +1,5 @@
 import { GameList } from '../components/GameList';
-import { Landing, WhereToFind } from '../components/Landing';
+import { Landing } from '../components/Landing';
 import { useEditor } from '../state/EditorContext';
 
 export function Underground2Page() {
@@ -8,7 +8,7 @@ export function Underground2Page() {
     <Landing
       title={'NFS Underground\u00a02 save editor'}
       intro="Change your cash, career stage and performance parts, then export a new copy. Free, for the PC version."
-      aside={
+      visual={
         <section aria-labelledby="edit-h" className="launch-facts">
           <h2 id="edit-h">What you can change</h2>
           <dl>
@@ -32,11 +32,7 @@ export function Underground2Page() {
         </section>
       }
       onDemo={() => void loadDemo('underground-2')}
-      help={
-        <WhereToFind>
-          Press Win + R and open %LOCALAPPDATA%\<wbr />NFS Underground 2. The save is in the folder named after your driver, and has the same name and no file extension.
-        </WhereToFind>
-      }
+      whereToFind={<>Press Win + R and open %LOCALAPPDATA%\<wbr />NFS Underground 2. The save is in the folder named after your driver, and has the same name and no file extension.</>}
     >
       <div className="guide">
         <section aria-labelledby="how-h">

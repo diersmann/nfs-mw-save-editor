@@ -13,7 +13,7 @@ export function MostWantedGuide() {
           </div>
           <div>
             <dt>Cars</dt>
-            <dd>Add a car, swap one for another model, and set its performance parts.</dd>
+            <dd>Add a car, swap one for another model, and set its parts. Or max out every car at once.</dd>
           </div>
           <div>
             <dt>Bounty and heat</dt>
@@ -25,7 +25,7 @@ export function MostWantedGuide() {
           </div>
           <div>
             <dt>Blacklist</dt>
-            <dd>Choose your current rival, from #15 to #1. Everyone below counts as beaten.</dd>
+            <dd>Choose your current rival, from #15 to #1, and set your race wins and milestones for each of them.</dd>
           </div>
           <div>
             <dt>Every change, before you export</dt>

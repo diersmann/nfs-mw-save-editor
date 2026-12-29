@@ -44,3 +44,10 @@ const NAME_BY_HASH = new Map(Object.entries(CAR_NAMES).map(([id, name]) => [name
 
 export const carName = (hash: number) =>
   NAME_BY_HASH.get(hash) ?? `Unknown car (0x${hash.toString(16).toUpperCase().padStart(8, '0')})`;
+
+/** Splits "Nissan Skyline" so the model can lead. Every make in the list is one word. */
+export function splitName(hash: number) {
+  const name = carName(hash);
+  const space = name.indexOf(' ');
+  return NAME_BY_HASH.has(hash) ? { make: name.slice(0, space), model: name.slice(space + 1) } : { make: '', model: name };
+}

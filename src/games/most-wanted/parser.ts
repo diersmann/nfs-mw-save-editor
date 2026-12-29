@@ -23,6 +23,7 @@ import {
   SAVE_FILE_SIZE,
   SAVE_MAGIC_EXPECTED,
 } from './constants';
+import { readProgress } from './progress';
 import type {
   CarPerformance,
   GarageCar,
@@ -192,6 +193,7 @@ export function parseSaveFile(buffer: Uint8Array, fileName: string): ParseResult
     currentBlacklistRank,
     cars,
     markers,
+    progress: readProgress(buffer),
   };
 
   return { ok: true, profile, warnings };

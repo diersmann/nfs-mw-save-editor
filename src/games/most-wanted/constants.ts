@@ -200,7 +200,7 @@ export const BLACKLIST_ROSTER: BlacklistRivalMeta[] = [
   { rank: 5, alias: 'Webster', fullName: 'Wes Allen', carName: 'Chevrolet Corvette C6', carId: 'corvette', bountyTarget: 3050000, racesRequired: 7, milestonesRequired: 4 },
   { rank: 6, alias: 'Ming', fullName: 'Hector Domingo', carName: 'Lamborghini Gallardo', carId: 'gallardo', bountyTarget: 2300000, racesRequired: 7, milestonesRequired: 4 },
   { rank: 7, alias: 'Kaze', fullName: 'Kira Nakazato', carName: 'Mercedes-Benz CLK 500', carId: 'clk500', bountyTarget: 1680000, racesRequired: 7, milestonesRequired: 4 },
-  { rank: 8, alias: 'Jewels', fullName: 'Jade Barrett', carName: 'Ford Mustang GT', carId: 'mustanggt', bountyTarget: 1180000, racesRequired: 6, milestonesRequired: 4 },
+  { rank: 8, alias: 'Jewels', fullName: 'Jade Barrett', carName: 'Ford Mustang GT', carId: 'mustanggt', bountyTarget: 1180000, racesRequired: 5, milestonesRequired: 4 },
   { rank: 9, alias: 'Earl', fullName: 'Eugene James', carName: 'Mitsubishi Lancer Evolution VIII', carId: 'lancerevo8', bountyTarget: 790000, racesRequired: 5, milestonesRequired: 4 },
   { rank: 10, alias: 'Baron', fullName: 'Karl Smit', carName: 'Porsche Cayman S', carId: 'caymans', bountyTarget: 500000, racesRequired: 5, milestonesRequired: 4 },
   { rank: 11, alias: 'Big Lou', fullName: 'Lou Park', carName: 'Mitsubishi Eclipse GT', carId: 'eclipsegt', bountyTarget: 300000, racesRequired: 5, milestonesRequired: 3 },

@@ -59,6 +59,14 @@ export interface ChecksumInfo {
   isValid: boolean;
 }
 
+/** Done and total career races and milestones (speed traps included) for one Blacklist rival. */
+export interface RivalProgress {
+  wins: number;
+  winsTotal: number;
+  milestones: number;
+  milestonesTotal: number;
+}
+
 export interface SaveProfile {
   fileName: string;
   fileSize: number;
@@ -71,6 +79,8 @@ export interface SaveProfile {
   cars: GarageCar[];
   /** Aggregated counts per reward marker typeId (maps cleanly to 59 underlying 0x0C-byte slots) */
   markers: RewardMarkerEntry[];
+  /** Per rival, index 0 is #1. Null when this save's progress can't be read safely. */
+  progress: RivalProgress[] | null;
 }
 
 export type ParseResult = GameParseResult<SaveProfile>;

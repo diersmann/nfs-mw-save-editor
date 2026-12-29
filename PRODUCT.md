@@ -22,9 +22,9 @@ The editor loads a PC career save in the browser and detects which game it belon
 
 ## Operating Context
 - A desktop browser, used alongside the game's save folder. Players are advised to back up their save before replacing it.
-- The flow is to open a save (or the demo save), edit it across the tabs, check the changes, export, and replace the file in the save folder.
+- The flow is to open a save (or the demo save), edit it on one page, check the changes, export, and replace the file in the save folder.
 - Each game has its own page with its save location and guide. The home page lists the games and opens a save from any of them.
-- Terms come from the game being edited: alias, bounty, heat, Junkman parts, markers and Blacklist in Most Wanted; driver name, career stage, performance packages and unique parts in Underground 2.
+- Terms come from the game being edited: alias, bounty, heat, impound strikes, Junkman parts, markers, Blacklist and rivals in Most Wanted; driver name, career stage, performance levels and unique parts in Underground 2.
 
 ## Capabilities and Constraints
 - Supported: PC versions only. Files that match no supported game are rejected.
@@ -33,15 +33,15 @@ Most Wanted (v1.3 / Black Edition, 63,596 bytes)
 - Profile: alias (the game allows 7 characters; the save folder and file must match the alias), cash, and checksum status with repair.
 - Garage: per-car bounty, heat 1–5, impound strikes, escapes and busts; performance part tiers and Junkman flags; career and My Cars flags; swapping a car's model and adding cars (model IDs come from EA VLT Jenkins `hash32`).
 - Markers: a 59-slot backroom inventory of Junkman performance parts, visual parts, and police/bonus markers.
-- Blacklist: the current target from #15 to #1, plus the status of each of the 15 rivals.
+- Blacklist: the current target from #15 to #1, and the race wins and milestones for each of the 15 rivals.
 
 Underground 2 (54,966 bytes)
 - Profile: driver name (7 characters; folder and file must match), cash, and career stage 0–6. Changing the stage does not complete earlier races.
-- Garage: five career slots, with stock, street, pro or extreme parts and a unique part in each of nine categories. Pro and extreme match saves written by the game. Stored totals for street are estimates.
+- Garage: five career slots, with stock, street, pro or extreme parts and a unique part in each of nine categories. Pro and extreme match saves written by the game. Stored totals for street are partly estimates.
 - Not supported yet: adding or swapping cars, visual parts, sponsors and magazine covers.
 
 Every game
-- Changes: the edited values, a byte-level diff, and the checksums that will be written on export.
+- Changes: the edited values, a byte-level diff, and the checksums that will be written on export. Every edit can be undone.
 - A demo save is built in for each game.
 - Stack: React 19, TypeScript, Vite, Tailwind v4, and vitest for the core parser and serializer.
 
