@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useEditor } from '../state/EditorContext';
-import { PanelHead } from '../components/SidePanel';
-import { Button, fmt, hex } from '../components/ui';
+import { PanelHead } from './SidePanel';
+import { Button, fmt, hex } from './ui';
 
 const byte = (b: number) => b.toString(16).toUpperCase().padStart(2, '0');
 const ROW_LIMIT = 400;
 
 export function ChangesPanel() {
-  const { byteDiffs, profile, patchedChecksum, changes, resetAll } = useEditor();
+  const { byteDiffs, profile, checksums, changes, resetAll } = useEditor();
   const [query, setQuery] = useState('');
 
   const found = useMemo(() => {
@@ -16,7 +16,6 @@ export function ChangesPanel() {
   }, [byteDiffs, query]);
 
   if (!profile) return null;
-  const { storedMd5Hex, computedMd5Hex, isValid } = profile.checksum;
 
   return (
     <>
@@ -35,12 +34,16 @@ export function ChangesPanel() {
             </tbody>
           </table>
         )}
-        {!isValid && <p>Export also repairs the checksum.</p>}
+        {!profile.checksum.isValid && <p>Export also repairs the checksum.</p>}
         <details>
           <summary>Technical details, {fmt(byteDiffs.length)} bytes changed</summary>
           <dl className="hashes">
-            <dt>Checksum in your save</dt><dd>{storedMd5Hex}</dd>
-            <dt>Checksum on export</dt><dd>{patchedChecksum?.computedMd5Hex ?? computedMd5Hex}</dd>
+            {checksums.original.map(({ label, stored }, i) => (
+              <Fragment key={label}>
+                <dt>{label} in your save</dt><dd>{stored}</dd>
+                <dt>{label} on export</dt><dd>{checksums.patched[i]?.computed ?? stored}</dd>
+              </Fragment>
+            ))}
           </dl>
           {byteDiffs.length > 0 && (
             <>

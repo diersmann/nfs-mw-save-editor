@@ -1,10 +1,11 @@
+import { EditorShell } from './components/EditorShell';
+import { Landing } from './components/Landing';
 import { EditorProvider, useEditor } from './state/EditorContext';
-import { DropzoneView } from './views/DropzoneView';
-import { EditorView } from './views/EditorView';
 
+/** One landing page for every game. The save that gets opened decides which editor appears. */
 function EditorRouter() {
-  const { profile } = useEditor();
-  return profile ? <EditorView /> : <DropzoneView />;
+  const { game } = useEditor();
+  return game ? <EditorShell /> : <Landing />;
 }
 
 export function App() {

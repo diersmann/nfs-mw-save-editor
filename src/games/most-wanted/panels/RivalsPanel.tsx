@@ -1,13 +1,13 @@
-import { BLACKLIST_ROSTER } from '../core/constants';
-import { completeRival, missingFor, setProgress } from '../core/edits';
-import type { SaveProfile } from '../core/types';
-import { useEditor } from '../state/EditorContext';
-import { PanelHead } from '../components/SidePanel';
-import { Button, Stepper, Was } from '../components/ui';
+import { BLACKLIST_ROSTER } from '../constants';
+import { completeRival, missingFor, setProgress } from '../edits';
+import type { SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
+import { PanelHead } from '../../../components/SidePanel';
+import { Button, Stepper, Was } from '../../../components/ui';
 
 /** Race wins and milestones for all fifteen rivals. */
 export function RivalsPanel() {
-  const { profile, initialProfile, updateProfile } = useEditor();
+  const { profile, initialProfile, updateProfile } = useEditor<SaveProfile>();
   if (!profile?.progress) return null;
 
   const isShort = (rank: number) => {

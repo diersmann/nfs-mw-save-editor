@@ -1,10 +1,11 @@
-import { BLACKLIST_ROSTER } from '../core/constants';
-import { useEditor } from '../state/EditorContext';
-import { Was } from './ui';
+import { BLACKLIST_ROSTER } from './constants';
+import { useEditor } from '../../state/EditorContext';
+import type { SaveProfile } from './types';
+import { Was } from '../../components/ui';
 
 /** The fifteen, top to bottom. Pressing a name makes them the next rival. */
 export function Blacklist() {
-  const { profile, initialProfile, updateProfile } = useEditor();
+  const { profile, initialProfile, updateProfile } = useEditor<SaveProfile>();
   if (!profile) return null;
   const current = profile.currentBlacklistRank;
   const { progress } = profile;

@@ -3,6 +3,7 @@ import { Minus, Plus } from 'lucide-react';
 
 export const fmt = (n: number) => n.toLocaleString('en-US');
 export const money = (n: number) => '$' + fmt(n);
+export const plural = (n: number, one: string) => `${fmt(n)} ${one}${n === 1 ? '' : 's'}`;
 export const hex = (n: number, pad = 4) => `0x${n.toString(16).toUpperCase().padStart(pad, '0')}`;
 
 /** primary: the one thing to do here. export: leaves the page with a file. link: reads as text. */

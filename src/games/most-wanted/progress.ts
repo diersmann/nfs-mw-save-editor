@@ -1,4 +1,4 @@
-import { bytesToHex, md5 } from './checksum';
+import { bytesToHex, md5 } from '../../core/md5';
 import { BLACKLIST_ROSTER } from './constants';
 import { RIVAL_RACES } from './rivalRaces';
 import type { RivalProgress } from './types';

@@ -1,9 +1,9 @@
-import { MARKER_CATALOG, REWARD_MARKER_MAX_SLOTS } from '../core/constants';
-import { addMarkers, freeMarkerSlots, markerCount, markerIds, setMarker } from '../core/edits';
-import type { MarkerCategory } from '../core/types';
-import { useEditor } from '../state/EditorContext';
-import { PanelHead } from '../components/SidePanel';
-import { Button, Stepper, Was } from '../components/ui';
+import { MARKER_CATALOG, REWARD_MARKER_MAX_SLOTS } from '../constants';
+import { addMarkers, freeMarkerSlots, markerCount, markerIds, setMarker } from '../edits';
+import type { MarkerCategory, SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
+import { PanelHead } from '../../../components/SidePanel';
+import { Button, Stepper, Was } from '../../../components/ui';
 
 const GROUPS: Array<{ category: MarkerCategory; title: string; add: string; ids: number[] }> = [
   { category: 'performance', title: 'Junkman parts', add: 'Add a full set', ids: markerIds('performance') },
@@ -12,7 +12,7 @@ const GROUPS: Array<{ category: MarkerCategory; title: string; add: string; ids:
 ];
 
 export function BackroomPanel() {
-  const { profile, initialProfile, updateProfile } = useEditor();
+  const { profile, initialProfile, updateProfile } = useEditor<SaveProfile>();
   if (!profile) return null;
   const free = freeMarkerSlots(profile);
   return (

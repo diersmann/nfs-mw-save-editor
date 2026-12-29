@@ -1,5 +1,5 @@
-import { CAR_BY_ID } from '../core/constants';
-import type { GarageCar } from '../core/types';
+import { CAR_BY_ID } from './constants';
+import type { GarageCar } from './types';
 
 /** Splits "Lamborghini Gallardo" so the model can lead. Unknown cars keep their full label. */
 export function carName(car: Pick<GarageCar, 'catalogId' | 'displayName'>) {

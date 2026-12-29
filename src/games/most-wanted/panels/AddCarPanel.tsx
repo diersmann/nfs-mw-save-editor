@@ -1,10 +1,11 @@
-import { addCar, nextCarSlot } from '../core/edits';
-import { useEditor } from '../state/EditorContext';
-import { PanelHead } from '../components/SidePanel';
+import { addCar, nextCarSlot } from '../edits';
+import type { SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
+import { PanelHead } from '../../../components/SidePanel';
 import { ModelPicker } from './ModelPicker';
 
 export function AddCarPanel() {
-  const { profile, updateProfile, setPanel } = useEditor();
+  const { profile, updateProfile, setPanel } = useEditor<SaveProfile>();
   if (!profile) return null;
   const slot = nextCarSlot(profile);
   return (

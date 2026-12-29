@@ -1,12 +1,17 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { bytesToHex, md5, verifySaveChecksum } from '../checksum';
+import { bytesToHex, md5 } from '../../../core/md5';
+import { verifySaveChecksum } from '../checksum';
 import { CAR_BY_ID, REWARD_MARKER_MAX_SLOTS, SAVE_FILE_SIZE } from '../constants';
-import { createDemoSaveBuffer } from '../demoSave';
-import { computeByteDiff } from '../diff';
+import { createSampleSave } from './sampleSave';
+import { readContainerCrcs } from '../../../core/eaCrc';
+import { computeByteDiff } from '../../../core/diff';
 import { getTotalBounty, getUsedMarkerSlots, parseSaveFile } from '../parser';
+import { labelRegion } from '../regions';
 import { serializeSaveFile } from '../serializer';
 import { vltHash32 } from '../vltHash';
+
+const crcsValid = (b: Uint8Array) => readContainerCrcs(b)!.every((c) => c.stored === c.computed);
 
 describe('MD5 checksum engine', () => {
   it('matches RFC 1321 test vectors', () => {
@@ -28,7 +33,7 @@ describe('EA VLT Jenkins hash32', () => {
 
 describe('Save parser, serializer & diff engine', () => {
   it('round-trips demo save with zero byte diffs', () => {
-    const buf = createDemoSaveBuffer();
+    const buf = createSampleSave();
     expect(buf.length).toBe(SAVE_FILE_SIZE);
     const parsed = parseSaveFile(buf, 'ROCKPORT');
     expect(parsed.ok).toBe(true);
@@ -40,12 +45,12 @@ describe('Save parser, serializer & diff engine', () => {
     expect(parsed.profile.cars.length).toBe(3);
 
     const out = serializeSaveFile(buf, parsed.profile);
-    const diffs = computeByteDiff(buf, out);
+    const diffs = computeByteDiff(buf, out, labelRegion);
     expect(diffs.length).toBe(0);
   });
 
   it('mutates cash, alias, car model, pursuit stats, and reallocates Junkman markers cleanly', () => {
-    const buf = createDemoSaveBuffer();
+    const buf = createSampleSave();
     const parsed = parseSaveFile(buf, 'ROCKPORT');
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
@@ -76,6 +81,8 @@ describe('Save parser, serializer & diff engine', () => {
 
     const out = serializeSaveFile(buf, edited);
     expect(verifySaveChecksum(out).isValid).toBe(true);
+    expect(crcsValid(buf)).toBe(true);
+    expect(crcsValid(out)).toBe(true);
 
     const reparsed = parseSaveFile(out, 'RAZOR99');
     expect(reparsed.ok).toBe(true);
@@ -88,7 +95,7 @@ describe('Save parser, serializer & diff engine', () => {
     expect(reparsed.profile.cars[0].pursuit?.heat).toBeCloseTo(5.0, 2);
     expect(getUsedMarkerSlots(reparsed.profile.markers)).toBe(19);
 
-    const diffs = computeByteDiff(buf, out);
+    const diffs = computeByteDiff(buf, out, labelRegion);
     expect(diffs.some((d) => d.region === 'Profile Cash')).toBe(true);
     expect(diffs.some((d) => d.region === 'MD5 Integrity Checksum')).toBe(true);
   });
@@ -129,7 +136,7 @@ describe('Save parser, serializer & diff engine', () => {
 
     // Zero byte diffs on untouched round-trip!
     const roundTrip = serializeSaveFile(raw, parsed.profile);
-    expect(computeByteDiff(raw, roundTrip).length).toBe(0);
+    expect(computeByteDiff(raw, roundTrip, labelRegion).length).toBe(0);
 
     // Move Junkman Engine (bit 4 = 0x10) from Lotus Elise -> Cayman S
     const moved = structuredClone(parsed.profile);
@@ -137,6 +144,8 @@ describe('Save parser, serializer & diff engine', () => {
     moved.cars[1].performance!.junkmanMask |= 1 << 4;
     const patched = serializeSaveFile(raw, moved);
     expect(verifySaveChecksum(patched).isValid).toBe(true);
+    expect(crcsValid(raw)).toBe(true);
+    expect(crcsValid(patched)).toBe(true);
     const reparsed = parseSaveFile(patched, 'name');
     expect(reparsed.ok).toBe(true);
     if (!reparsed.ok) return;

@@ -226,9 +226,16 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
 .current p:first-of-type { color: var(--color-dim); }
 .current .was { font-family: var(--font-sans); line-height: 1.35; }
 
+/* Underground 2: seven career stages instead of fifteen rivals */
+.stages .rung { grid-template-columns: minmax(0, 1fr) auto; }
+.stages li { max-height: 76px; }
+.stages .go { grid-area: auto; }
+.wall .wall-note { padding: 18px 28px 24px; color: var(--color-blue-pale); font-size: 14px; }
+.stages li.current { max-height: none; }
+.stages .current strong { text-wrap: balance; }
+
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; min-height: 76px; }
 .topbar h1 { font-size: 16px; font-weight: 750; }
-.topbar h1 .dim { margin-left: 8px; font-weight: 500; }
 .topbar-end { display: flex; align-items: center; gap: 20px; margin-left: auto; }
 .count { color: var(--color-change); }
 .alias { display: flex; align-items: baseline; gap: 10px; }
@@ -290,6 +297,9 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
 .empty { margin-top: 14px; padding: 28px 22px; border-radius: 4px; background: var(--color-sheet); }
 .editor footer { gap: 4px 24px; padding-top: 4px; }
 
+.lot-stages button { grid-template-columns: minmax(0, 1fr) 84px 90px; }
+.lot .vacant { padding: 13px 22px; color: var(--color-dim); }
+
 /* Side panel */
 .panel {
   position: fixed;
@@ -325,6 +335,10 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
 .part-name { font-weight: 650; line-height: 1.15; }
 .part-name .was { display: block; font-size: 13px; }
 .part .segments button:first-child { flex-grow: 1.6; }
+.part-named .segments button { flex: 1 1 0; min-width: 0; }
+.part-named .segments button:first-child { flex-grow: 1; }
+.part-named .part-name small { display: block; font-weight: 400; }
+.part-named .was { white-space: normal; }
 .fields { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 14px; }
 .fields > :is(label, span), .fields .contents > label { font-weight: 650; }
 .fields .segments button { width: 46px; }
@@ -398,6 +412,9 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
 .open-card h3 { margin-top: 26px; font-weight: 700; }
 .open-card p { margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--color-dim); }
 .open-card p + p { margin-top: 12px; }
+.open-card dl { margin-top: 4px; font-size: 15px; line-height: 1.5; }
+.open-card dt { font-weight: 600; }
+.open-card dd { margin-bottom: 6px; color: var(--color-dim); }
 .open-card .notice p { margin: 0; color: var(--color-ink); }
 
 .showroom { height: clamp(300px, 36vw, 500px); align-self: end; }
@@ -443,6 +460,9 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
   .launch-grid { display: flex; flex-direction: column; gap: 24px; max-width: 560px; min-height: 0; }
   .showroom { width: 100%; height: clamp(220px, 60vw, 340px); }
   .open-card { align-self: stretch; }
+  .wall .wall-note { padding-inline: 20px; }
+  .stages li { flex: 0 0 46px; }
+  .stages li.current { flex-basis: auto; min-height: 110px; }
   .guide { max-width: 560px; }
   .guide section { grid-template-columns: minmax(0, 1fr); padding-block: 36px; }
 }
@@ -460,6 +480,7 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
   .requirements .unread { grid-template-columns: minmax(0, 1fr); }
   .act .btn { padding-inline: 12px; }
   .lot button { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
+  .lot-stages button { grid-template-columns: minmax(0, 1fr) 64px; }
   .car b { font-size: 26px; }
   .car small { display: block; }
   .panel-sheet > section, .panel-sheet > details { margin-inline: 16px; }
@@ -468,6 +489,9 @@ button.rung:is(:hover, :focus-visible) .go { opacity: 1; }
   .panel-head h2 { font-size: 48px; }
   .part { grid-template-columns: 90px minmax(0, 1fr) auto; gap: 8px; }
   .part-name { font-size: 14px; }
+  .part-named { grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
+  .part-named .segments { grid-area: 2 / 1 / 3 / 3; }
+  .parts .part-named .segments button:first-child { flex-grow: 1; }
   .part .segments button { flex-basis: 0; min-width: 0; padding-inline: 0; font-size: 14px; }
   .part .segments button:first-child { flex-grow: 1.7; }
   .toggle { padding-inline: 8px; }

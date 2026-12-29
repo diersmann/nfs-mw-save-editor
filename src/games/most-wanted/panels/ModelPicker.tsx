@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { CAR_CATALOG } from '../core/constants';
-import { carName } from '../components/carName';
+import { CAR_CATALOG } from '../constants';
+import { carName } from '../carName';
 
 const GROUPS = [
   { category: 'bonus', title: 'Bonus cars' },

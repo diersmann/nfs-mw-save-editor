@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { CAR_FLAG_CAREER, CAR_FLAG_MY_CARS, CAR_FLAG_PINK_SLIP, PERF_CATEGORIES, PERF_TIER_LABELS } from '../core/constants';
+import { CAR_FLAG_CAREER, CAR_FLAG_MY_CARS, CAR_FLAG_PINK_SLIP, PERF_CATEGORIES, PERF_TIER_LABELS } from '../constants';
 import {
   ALL_JUNKMAN, MONEY_MAX, addBounty, clearRecord, editCar, isClear, isMaxed, maxParts, moveJunkman, setLevel, swapModel, ultimate,
   withParts, withPursuit,
-} from '../core/edits';
-import type { GarageCar } from '../core/types';
-import { useEditor } from '../state/EditorContext';
-import { carName } from '../components/carName';
-import { PanelHead } from '../components/SidePanel';
-import { Button, NumberInput, Segments, Was, fmt } from '../components/ui';
+} from '../edits';
+import type { GarageCar, SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
+import { carName } from '../carName';
+import { PanelHead } from '../../../components/SidePanel';
+import { Button, NumberInput, Segments, Was, fmt } from '../../../components/ui';
 import { ModelPicker } from './ModelPicker';
 
 const FLAGS = [
@@ -20,7 +20,7 @@ const LEVELS = PERF_TIER_LABELS.map((title, value) => ({ value, title, label: va
 const HEATS = [1, 2, 3, 4, 5].map((value) => ({ value, label: String(value) }));
 
 export function CarPanel({ car }: { car: GarageCar }) {
-  const { profile, initialProfile, updateProfile } = useEditor();
+  const { profile, initialProfile, updateProfile } = useEditor<SaveProfile>();
   const [swapping, setSwapping] = useState(false);
   if (!profile) return null;
 
@@ -149,7 +149,7 @@ export function CarPanel({ car }: { car: GarageCar }) {
 }
 
 function MoveJunkman({ car }: { car: GarageCar }) {
-  const { profile, updateProfile } = useEditor();
+  const { profile, updateProfile } = useEditor<SaveProfile>();
   const [bit, setBit] = useState(0);
   const [to, setTo] = useState(-1);
   const mask = car.performance?.junkmanMask ?? 0;
