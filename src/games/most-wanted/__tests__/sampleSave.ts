@@ -1,4 +1,4 @@
-import { repairSaveChecksum } from './checksum';
+import { repairSaveChecksum } from '../checksum';
 import {
   ACTIVE_CAR_HANDLE_OFFSET,
   ALIAS_OFFSET,
@@ -20,16 +20,16 @@ import {
   REWARD_MARKER_STRIDE,
   REWARD_MARKERS_OFFSET,
   SAVE_FILE_SIZE,
-} from './constants';
-import { GAME_SECTION_OFFSET, RACE_STRIDE, RACE_TABLE_OFFSET, signGameSection } from './progress';
-import { RIVAL_RACES } from './rivalRaces';
-import { vltHash32 } from './vltHash';
+} from '../constants';
+import { GAME_SECTION_OFFSET, RACE_STRIDE, RACE_TABLE_OFFSET, signGameSection } from '../progress';
+import { RIVAL_RACES } from '../rivalRaces';
+import { vltHash32 } from '../vltHash';
 
 /**
  * Generates a structurally valid 63,596-byte PC v1.3 MC02 save buffer
  * with valid MD5 checksum for instant exploration and testing.
  */
-export function createDemoSaveBuffer(): Uint8Array {
+export function createSampleSave(): Uint8Array {
   const buf = new Uint8Array(SAVE_FILE_SIZE);
   const view = new DataView(buf.buffer);
 
@@ -55,7 +55,7 @@ export function createDemoSaveBuffer(): Uint8Array {
   }
 
   // Reward / Junkman markers
-  const demoMarkers = [
+  const sampleMarkers = [
     2, // Junkman Engine
     4, // Junkman Supercharger
     6, // Junkman Tires
@@ -63,7 +63,7 @@ export function createDemoSaveBuffer(): Uint8Array {
     17, // Get Out of Jail Free
     20, // Extra Impound Strike
   ];
-  demoMarkers.forEach((typeId, idx) => {
+  sampleMarkers.forEach((typeId, idx) => {
     const base = REWARD_MARKERS_OFFSET + idx * REWARD_MARKER_STRIDE;
     buf[base] = typeId;
     buf[base + 8] = 1;
@@ -83,7 +83,7 @@ export function createDemoSaveBuffer(): Uint8Array {
   buf.fill(0xcd, PURSUIT_BLOCK_OFFSET, PURSUIT_BLOCK_OFFSET + PURSUIT_MAX_SLOTS * PURSUIT_RECORD_STRIDE);
 
   // Populate 3 realistic career cars
-  const demoCars = [
+  const sampleCars = [
     {
       slot: 0,
       handle: 0x51,
@@ -128,7 +128,7 @@ export function createDemoSaveBuffer(): Uint8Array {
     },
   ];
 
-  for (const c of demoCars) {
+  for (const c of sampleCars) {
     const hash = vltHash32(c.id);
     const base = CAR_IDENTITY_OFFSET + c.slot * CAR_IDENTITY_STRIDE;
     view.setUint32(base + 0x00, c.handle, true);
@@ -161,13 +161,13 @@ export function createDemoSaveBuffer(): Uint8Array {
     view.setUint32(cBase + JUNKMAN_MASK_REL_OFFSET, c.junkmanMask, true);
   }
 
-  writeDemoProgress(buf, view);
+  writeSampleProgress(buf, view);
   repairSaveChecksum(buf);
   return buf;
 }
 
 /** Everyone below Ming (#6) beaten, and a start made on Ming's races and milestones. */
-function writeDemoProgress(buf: Uint8Array, view: DataView) {
+function writeSampleProgress(buf: Uint8Array, view: DataView) {
   const wins = (rank: number) => rank > 6 ? BLACKLIST_ROSTER[rank - 1].racesRequired : rank === 6 ? 3 : 0;
   const done = (rank: number) => rank > 6 ? BLACKLIST_ROSTER[rank - 1].milestonesRequired : rank === 6 ? 2 : 0;
   const milestones = BLACKLIST_ROSTER.flatMap(({ rank }) =>

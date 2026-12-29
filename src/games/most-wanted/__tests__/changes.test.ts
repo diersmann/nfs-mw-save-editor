@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { describeChanges } from '../changes';
-import { createDemoSaveBuffer } from '../demoSave';
+import { createSampleSave } from './sampleSave';
 import { parseSaveFile } from '../parser';
 
 function fixture() {
-  const result = parseSaveFile(createDemoSaveBuffer(), 'ROCKPORT');
+  const result = parseSaveFile(createSampleSave(), 'ROCKPORT');
   if (!result.ok) throw new Error(result.error);
   return result.profile;
 }

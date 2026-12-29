@@ -5,7 +5,7 @@ import { readContainerCrcs } from '../../../core/eaCrc';
 import { detectGame } from '../../registry';
 import { nameHash } from '../cars';
 import { describeChanges } from '../changes';
-import { createDemoSave } from '../demo';
+import { createSampleSave } from './sampleSave';
 import { CASH_OFFSET, PART_TOTALS_REL, carOffset } from '../layout';
 import { PART_CATEGORIES, levelOfParts, partsForLevel } from '../parts';
 import { labelRegion } from '../regions';
@@ -21,7 +21,7 @@ const crcsValid = (b: Uint8Array) => readContainerCrcs(b)!.every((c) => c.stored
 const regions = (a: Uint8Array, b: Uint8Array) => new Set(computeByteDiff(a, b, labelRegion).map((d) => d.region));
 
 describe.each(['jane', 'treav0r', 'demo'])('%s', (name) => {
-  const buffer = name === 'demo' ? createDemoSave() : fixture(name);
+  const buffer = name === 'demo' ? createSampleSave() : fixture(name);
 
   it('is detected, has valid checksums and round-trips byte for byte', () => {
     expect(detectGame(buffer)?.id).toBe('underground-2');

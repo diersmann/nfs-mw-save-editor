@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { splitName, CAR_NAMES, nameHash } from '../cars';
 import { describeChanges } from '../changes';
-import { createDemoSave } from '../demo';
+import { createSampleSave } from './sampleSave';
 import * as edits from '../edits';
 import { parseSave, serializeSave } from '../save';
 import type { U2Profile } from '../types';
 
-const buffer = createDemoSave();
+const buffer = createSampleSave();
 function load(bytes = buffer): U2Profile {
   const result = parseSave(bytes, 'BAYVIEW');
   if (!result.ok) throw new Error(result.error);

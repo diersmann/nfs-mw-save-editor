@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { bytesToHex, md5 } from '../../../core/md5';
 import { BLACKLIST_ROSTER, REWARD_MARKER_MAX_SLOTS } from '../constants';
-import { createDemoSaveBuffer } from '../demoSave';
+import { createSampleSave } from './sampleSave';
 import { describeChanges } from '../changes';
 import * as edits from '../edits';
 import { getTotalBounty, getUsedMarkerSlots, parseSaveFile } from '../parser';
 import { serializeSaveFile } from '../serializer';
 import type { SaveProfile } from '../types';
 
-const buffer = createDemoSaveBuffer();
+const buffer = createSampleSave();
 function load(bytes = buffer): SaveProfile {
   const result = parseSaveFile(bytes, 'ROCKPORT');
   if (!result.ok) throw new Error(result.error);

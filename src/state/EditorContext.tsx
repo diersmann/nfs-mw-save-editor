@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { computeByteDiff, type ByteDiffEntry } from '../core/diff';
-import { detectGame, gameById, type GameEntry, type GameId } from '../games/registry';
+import { detectGame, type GameEntry } from '../games/registry';
 import type { BaseProfile, Change, ChecksumRow, GameModule, Panel } from '../games/types';
 
 interface History {
@@ -36,9 +36,7 @@ interface EditorContextValue<P extends BaseProfile = BaseProfile> {
   byteDiffs: ByteDiffEntry[];
   changes: Change[];
   exported: boolean;
-  isDemo: boolean;
   loadFile: (file: File) => Promise<void>;
-  loadDemo: (id: GameId) => Promise<unknown>;
   closeSave: () => void;
   updateProfile: (updater: (prev: P) => P, key?: string) => void;
   canUndo: boolean;
@@ -62,7 +60,6 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<{ message: string; details?: string } | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [isDemo, setIsDemo] = useState(false);
 
   const [lastExport, setLastExport] = useState<BaseProfile | null>(null);
   const changes = useMemo(() => game && initialProfile && profile ? game.module.describeChanges(initialProfile, profile) : [], [game, initialProfile, profile]);
@@ -78,24 +75,22 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const openBuffer = useCallback((game: OpenGame, buffer: Uint8Array, fileName: string, demoFlag: boolean) => {
+  const openBuffer = useCallback((game: OpenGame, buffer: Uint8Array, fileName: string) => {
     const result = game.module.parse(buffer, fileName);
     if (!result.ok) {
       setLoadError({ message: result.error, details: result.details });
-      return false;
+      return;
     }
     setLoadError(null);
-    if (dirty && !window.confirm('Open this save and discard your unexported changes?')) return false;
+    if (dirty && !window.confirm('Open this save and discard your unexported changes?')) return;
     setLastExport(null);
     setGame(game);
     setOriginalBuffer(buffer);
     setInitialProfile(structuredClone(result.profile));
     setHistory({ ...EMPTY, profile: result.profile });
     setWarnings(result.warnings);
-    setIsDemo(demoFlag);
     setPanel(null);
     window.scrollTo(0, 0);
-    return true;
   }, [dirty]);
 
   const loadFile = useCallback(
@@ -119,38 +114,13 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       try {
-        openBuffer({ entry, module: await entry.load() }, buffer, file.name, false);
+        openBuffer({ entry, module: await entry.load() }, buffer, file.name);
       } catch {
         setLoadError(OFFLINE);
       }
     },
     [openBuffer],
   );
-
-  const loadDemo = useCallback(async (id: GameId) => {
-    const entry = gameById(id);
-    try {
-      const module = await entry.load();
-      const demo = module.createDemo();
-      return openBuffer({ entry, module }, demo.buffer, demo.fileName, true) ? module : null;
-    } catch {
-      setLoadError(OFFLINE);
-      return null;
-    }
-  }, [openBuffer]);
-
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    const params = new URLSearchParams(window.location.search);
-    const demo = params.get('demo');
-    if (demo !== '1' && demo !== 'underground-2') return;
-    void loadDemo(demo === '1' ? 'most-wanted' : demo).then((module) => {
-      const tab = params.get('tab');
-      if (module && tab) setPanel(tab === 'inspector' ? { kind: 'changes' } : module.demoPanels?.[tab] ?? null);
-    });
-  }, [loadDemo]);
 
   const closeSave = useCallback(() => {
     if (dirty && !window.confirm('Close this save and discard your unexported changes?')) return;
@@ -162,7 +132,6 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
     setPanel(null);
     setWarnings([]);
     setLoadError(null);
-    setIsDemo(false);
   }, [dirty]);
 
   const updateProfile = useCallback((updater: (prev: BaseProfile) => BaseProfile, key?: string) => {
@@ -234,9 +203,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       changes,
       exported,
       byteDiffs,
-      isDemo,
       loadFile,
-      loadDemo,
       closeSave,
       updateProfile,
       canUndo: past.length > 0,
@@ -257,9 +224,7 @@ export function EditorProvider({ children }: { children: React.ReactNode }) {
       changes,
       exported,
       byteDiffs,
-      isDemo,
       loadFile,
-      loadDemo,
       closeSave,
       updateProfile,
       past.length,

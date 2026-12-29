@@ -30,7 +30,7 @@ insert(
     <meta property="og:image" content="${origin}/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="NFS Most Wanted (2005) save editor, next to a BMW M3 GTR" />
+    <meta property="og:image:alt" content="NFS Classics save editor for Most Wanted (2005) and Underground 2, next to a BMW M3 GTR" />
   </head>`,
 );
 await writeFile(

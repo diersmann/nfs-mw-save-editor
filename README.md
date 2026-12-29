@@ -47,8 +47,6 @@ You can undo every edit, and see its old and new value before you export. Bytes 
 3. Make your changes and export the new copy.
 4. Replace the file in the save folder. The file and its folder must both be named after your alias or driver.
 
-To look around without a save, choose **Try a demo**, or add `?demo=1` (Most Wanted) or `?demo=underground-2` to the address.
-
 **Supported:** PC saves from Most Wanted v1.3 and Black Edition (63,596 bytes), and from Underground 2 (54,966 bytes). Console saves and the 2012 *Most Wanted* won't open.
 
 ## Development

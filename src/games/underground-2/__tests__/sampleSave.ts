@@ -1,5 +1,5 @@
-import { CONTAINER_HEADER_SIZE, repairContainerCrcs } from '../../core/eaCrc';
-import { nameHash } from './cars';
+import { CONTAINER_HEADER_SIZE, repairContainerCrcs } from '../../../core/eaCrc';
+import { nameHash } from '../cars';
 import {
   CAR_BOUGHT_REL,
   CAR_HANDLE_REL,
@@ -14,8 +14,8 @@ import {
   STAGE_OFFSET,
   UNIQUE_PARTS_REL,
   carOffset,
-} from './layout';
-import { PART_CATEGORIES, partsForLevel, type PartLevel } from './parts';
+} from '../layout';
+import { PART_CATEGORIES, partsForLevel, type PartLevel } from '../parts';
 
 const CARS: Array<{ id: string; levels: PartLevel[]; uniques: number[] }> = [
   { id: '350Z', levels: [2, 2, 3, 2, 2, 2, 1, 2, 3], uniques: [3] },
@@ -24,7 +24,7 @@ const CARS: Array<{ id: string; levels: PartLevel[]; uniques: number[] }> = [
 ];
 
 /** A made-up career for exploring the editor. It has no events, so it isn't meant for the game. */
-export function createDemoSave(): Uint8Array {
+export function createSampleSave(): Uint8Array {
   const buf = new Uint8Array(SAVE_FILE_SIZE);
   const view = new DataView(buf.buffer);
   const text = (offset: number, s: string) => {

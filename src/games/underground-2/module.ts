@@ -1,7 +1,6 @@
 import { readContainerCrcs } from '../../core/eaCrc';
 import type { GameModule } from '../types';
 import { describeChanges } from './changes';
-import { createDemoSave } from './demo';
 import { Editor, OpenPanel } from './Editor';
 import { NAME_MAX_LENGTH } from './layout';
 import { labelRegion } from './regions';
@@ -22,7 +21,6 @@ export const underground2: GameModule<U2Profile> = {
       stored: hex(stored),
       computed: hex(computed),
     })),
-  createDemo: () => ({ buffer: createDemoSave(), fileName: 'BAYVIEW' }),
   player: {
     label: 'Driver name',
     maxLength: NAME_MAX_LENGTH,

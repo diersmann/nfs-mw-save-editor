@@ -22,8 +22,8 @@ The editor loads a PC career save in the browser and detects which game it belon
 
 ## Operating Context
 - A desktop browser, used alongside the game's save folder. Players are advised to back up their save before replacing it.
-- The flow is to open a save (or the demo save), edit it on one page, check the changes, export, and replace the file in the save folder.
-- There is one landing page, built around Most Wanted. It opens a save from any supported game, and the save decides which editor appears.
+- The flow is to open a save, edit it on one page, check the changes, export, and replace the file in the save folder.
+- There is one landing page for both games, with the Most Wanted car. It opens a save from any supported game, and the save decides which editor appears.
 - Terms come from the game being edited: alias, bounty, heat, impound strikes, Junkman parts, markers, Blacklist and rivals in Most Wanted; driver name, career stage, performance levels and unique parts in Underground 2.
 
 ## Capabilities and Constraints
@@ -42,7 +42,6 @@ Underground 2 (54,966 bytes)
 
 Every game
 - Changes: the edited values, a byte-level diff, and the checksums that will be written on export. Every edit can be undone.
-- A demo save is built in for each game.
 - Stack: React 19, TypeScript, Vite, Tailwind v4, and vitest for the core parser and serializer.
 
 ## Brand Commitments
@@ -51,7 +50,7 @@ Every game
 - The voice is plain and factual and uses the game's own terms. It does not dwell on technical details the player didn't ask about.
 
 ## Evidence on Hand
-- A demo save generator and tests for each game (`src/games/*`).
+- Tests for each game (`src/games/*/__tests__`), with a generated sample save for each.
 - Two real Underground 2 saves from MIT-licensed projects, used as test fixtures. Edited Underground 2 saves have not yet been confirmed in the game.
 - Car signatures that were checked against real PC v1.3 saves (`src/games/most-wanted/vltHash.ts`).
 - There are no user testimonials, usage numbers or compatibility reports, and none may be invented.

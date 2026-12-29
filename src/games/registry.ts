@@ -28,5 +28,4 @@ export const GAMES: GameEntry[] = [
   },
 ];
 
-export const gameById = (id: GameId) => GAMES.find((game) => game.id === id)!;
 export const detectGame = (buffer: Uint8Array) => GAMES.find((game) => game.detect(buffer));

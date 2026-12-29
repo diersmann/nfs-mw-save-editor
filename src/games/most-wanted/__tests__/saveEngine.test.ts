@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bytesToHex, md5 } from '../../../core/md5';
 import { verifySaveChecksum } from '../checksum';
 import { CAR_BY_ID, REWARD_MARKER_MAX_SLOTS, SAVE_FILE_SIZE } from '../constants';
-import { createDemoSaveBuffer } from '../demoSave';
+import { createSampleSave } from './sampleSave';
 import { readContainerCrcs } from '../../../core/eaCrc';
 import { computeByteDiff } from '../../../core/diff';
 import { getTotalBounty, getUsedMarkerSlots, parseSaveFile } from '../parser';
@@ -33,7 +33,7 @@ describe('EA VLT Jenkins hash32', () => {
 
 describe('Save parser, serializer & diff engine', () => {
   it('round-trips demo save with zero byte diffs', () => {
-    const buf = createDemoSaveBuffer();
+    const buf = createSampleSave();
     expect(buf.length).toBe(SAVE_FILE_SIZE);
     const parsed = parseSaveFile(buf, 'ROCKPORT');
     expect(parsed.ok).toBe(true);
@@ -50,7 +50,7 @@ describe('Save parser, serializer & diff engine', () => {
   });
 
   it('mutates cash, alias, car model, pursuit stats, and reallocates Junkman markers cleanly', () => {
-    const buf = createDemoSaveBuffer();
+    const buf = createSampleSave();
     const parsed = parseSaveFile(buf, 'ROCKPORT');
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;

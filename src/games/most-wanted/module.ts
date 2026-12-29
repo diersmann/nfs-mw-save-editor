@@ -3,7 +3,6 @@ import { Blacklist } from './Blacklist';
 import { describeChanges } from './changes';
 import { verifySaveChecksum } from './checksum';
 import { ALIAS_CLASSIC_MAX, ALIAS_MAX_LENGTH } from './constants';
-import { createDemoSaveBuffer } from './demoSave';
 import { Editor, OpenPanel } from './Editor';
 import { parseSaveFile } from './parser';
 import { labelRegion } from './regions';
@@ -19,7 +18,6 @@ export const mostWanted: GameModule<SaveProfile> = {
     const { storedMd5Hex, computedMd5Hex } = verifySaveChecksum(buffer);
     return [{ label: 'Checksum', stored: storedMd5Hex, computed: computedMd5Hex }];
   },
-  createDemo: () => ({ buffer: createDemoSaveBuffer(), fileName: 'ROCKPORT' }),
   player: {
     label: 'Alias',
     maxLength: ALIAS_MAX_LENGTH,
@@ -32,9 +30,4 @@ export const mostWanted: GameModule<SaveProfile> = {
   Wall: Blacklist,
   Editor,
   OpenPanel,
-  demoPanels: {
-    garage: { kind: 'car', slot: 0 },
-    markers: { kind: 'backroom' },
-    blacklist: { kind: 'rivals' },
-  },
 };

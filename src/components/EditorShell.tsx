@@ -24,7 +24,7 @@ export function EditorShell() {
 }
 
 function TopBar() {
-  const { game, profile, initialProfile, updateProfile, changes, canUndo, undo, resetAll, exportSave, setPanel, isDemo } = useEditor();
+  const { game, profile, initialProfile, updateProfile, changes, canUndo, undo, resetAll, exportSave, setPanel } = useEditor();
   if (!game || !profile || !initialProfile) return null;
   const { player } = game.module;
   const name = player.get(profile);
@@ -33,7 +33,7 @@ function TopBar() {
   const max = Math.max(player.maxLength, original.length);
   return (
     <header className="topbar">
-      <h1>{game.entry.name} save editor{isDemo && <span className="dim"> Demo save</span>}</h1>
+      <h1>{game.entry.name} save editor</h1>
       <label className="alias">
         <span className="dim">{player.label}</span>
         <input value={name} maxLength={max} spellCheck={false} autoComplete="off" placeholder="empty"

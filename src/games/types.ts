@@ -36,7 +36,6 @@ export interface GameModule<P extends BaseProfile = BaseProfile> {
   describeChanges: (original: P, current: P) => Change[];
   labelRegion: (offset: number) => string;
   readChecksums: (buffer: Uint8Array) => ChecksumRow[];
-  createDemo: () => { buffer: Uint8Array; fileName: string };
   /** The in-game name, which is also the name of the save file and its folder. */
   player: {
     /** What the game calls it. */
@@ -53,6 +52,4 @@ export interface GameModule<P extends BaseProfile = BaseProfile> {
   Editor: ComponentType;
   /** The side panel the game has open, if any. */
   OpenPanel: ComponentType;
-  /** Panels that `?demo=1&tab=...` can open. */
-  demoPanels?: Record<string, Panel>;
 }
