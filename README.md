@@ -4,6 +4,8 @@
 
 Edit your *Need for Speed: Most Wanted* (2005) PC save in the browser. Change your cash, cars, bounty, Junkman parts and Blacklist progress, then export a new copy. Your save never leaves your device.
 
+**[nfs.diersmann.eu](https://nfs.diersmann.eu)**
+
 ![Opening screen with a 3D BMW M3 GTR and a drop area for the save file](docs/opening-screen.webp)
 
 ## What you can change
@@ -40,15 +42,17 @@ npm test
 
 ## Deployment
 
-Set `SITE_URL` to the site's public address when you build:
-
 ```sh
-SITE_URL=https://example.com npm run build
+npm run build
 ```
 
 Serve the contents of `dist/` from the root of a domain or subdomain with any static web server. There is no backend.
 
-The build writes the opening screen into `index.html` so search engines can read it without JavaScript. `SITE_URL` adds the canonical link, link preview image, `robots.txt` and `sitemap.xml`; without it, the build skips them.
+The build writes the opening screen into `index.html` so search engines can read it without JavaScript. It also adds the canonical link, link preview image, `robots.txt` and `sitemap.xml` for `https://nfs.diersmann.eu`. To host it somewhere else, set `SITE_URL` when you build:
+
+```sh
+SITE_URL=https://example.com npm run build
+```
 
 ## Credits
 

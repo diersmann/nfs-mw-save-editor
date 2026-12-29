@@ -1,6 +1,6 @@
 // Runs after `vite build`. Writes the opening screen into dist/index.html so it can be
-// read without JavaScript. With SITE_URL set, also adds the tags and files that need
-// the site's absolute address.
+// read without JavaScript, and adds the tags and files that need the site's absolute
+// address. Set SITE_URL to build for a different one.
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { build } from 'vite';
 
@@ -21,30 +21,26 @@ function insert(marker, replacement) {
 
 insert('<div id="root"></div>', `<div id="root">${render()}</div>`);
 
-if (process.env.SITE_URL) {
-  const { origin } = new URL(process.env.SITE_URL);
-  const home = `${origin}/`;
-  insert(
-    '</head>',
-    `  <link rel="canonical" href="${home}" />
+const { origin } = new URL(process.env.SITE_URL || 'https://nfs.diersmann.eu');
+const home = `${origin}/`;
+insert(
+  '</head>',
+  `  <link rel="canonical" href="${home}" />
     <meta property="og:url" content="${home}" />
     <meta property="og:image" content="${origin}/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="NFS Most Wanted (2005) save editor, next to a BMW M3 GTR" />
   </head>`,
-  );
-  await writeFile(
-    new URL('../dist/robots.txt', import.meta.url),
-    `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
-  );
-  await writeFile(
-    new URL('../dist/sitemap.xml', import.meta.url),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${home}</loc></url>\n</urlset>\n`,
-  );
-} else {
-  console.warn('SITE_URL is not set: skipped the canonical link, link preview image, robots.txt and sitemap.xml.');
-}
+);
+await writeFile(
+  new URL('../dist/robots.txt', import.meta.url),
+  `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
+);
+await writeFile(
+  new URL('../dist/sitemap.xml', import.meta.url),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${home}</loc></url>\n</urlset>\n`,
+);
 
 await writeFile(page, html);
 await rm(outDir, { recursive: true, force: true });
