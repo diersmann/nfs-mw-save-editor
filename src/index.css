@@ -214,7 +214,8 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ink
 
 /* Opening screen */
 .launch {
-  flex: 1;
+  flex: 1 0 auto;
+  min-height: 88svh;
   width: min(1320px, 100% - 2 * clamp(20px, 4vw, 56px));
   margin-inline: auto;
   display: grid;
@@ -260,6 +261,47 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ink
 .viewer-actions span { pointer-events: none; }
 .viewer-actions button { display: grid; place-items: center; width: 34px; height: 34px; }
 .viewer-actions button:hover { color: var(--color-ink); }
+
+/* Below the opening screen */
+.guide {
+  width: min(1320px, 100% - 2 * clamp(20px, 4vw, 56px));
+  margin-inline: auto;
+}
+.guide section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+  padding-block: 48px;
+  border-top: 1px solid var(--color-rule);
+}
+.guide h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.guide h3, .guide dt { font-weight: 600; }
+.guide p, .guide dd, .guide li { max-width: 68ch; line-height: 1.625; color: var(--color-ink-2); }
+.guide dl, .guide .questions { display: grid; gap: 24px clamp(28px, 4vw, 64px); }
+.guide dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guide dd, .guide h3 + p { margin-top: 4px; }
+.guide ol { display: grid; gap: 12px; padding-left: 1.4em; list-style: decimal; }
+.guide li::marker { color: var(--color-mute); font-variant-numeric: tabular-nums; }
+.guide footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 24px 32px;
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-mute);
+  font-size: 13px;
+}
+.guide footer p { color: inherit; }
+.guide a { text-decoration: underline; }
+.guide a:hover { color: var(--color-ink); }
+.guide a:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
 /* Editor */
 .editor { --gutter: clamp(16px, 3vw, 40px); }
@@ -307,10 +349,13 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ink
 .segments button:focus-visible { outline-offset: -2px; }
 
 @media (width < 960px) {
-  .launch { grid-template-columns: minmax(0, 1fr); max-width: 520px; gap: 20px; padding-block: 20px 36px; align-content: start; }
+  .guide { max-width: 520px; }
+  .guide section { grid-template-columns: minmax(0, 1fr); padding-block: 36px; }
+  .launch { min-height: 0; grid-template-columns: minmax(0, 1fr); max-width: 520px; gap: 20px; padding-block: 20px 36px; align-content: start; }
   .showroom { height: clamp(210px, 62vw, 340px); }
 }
 @media (width < 640px) {
+  .guide dl { grid-template-columns: minmax(0, 1fr); }
   .editor main button.border { min-height: 36px; }
   .editor main input:not([type=checkbox],[type=range]), select { font-size: 16px; }
   .viewer-actions span { display: none; }
