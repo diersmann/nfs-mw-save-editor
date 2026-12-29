@@ -37,7 +37,7 @@ rounded:
 # MW Save Editor
 
 ## Opening screen
-A full-width blue band with a very large title, the interactive M3 GTR in front of two slashes from its livery, and a white card with the file picker and save location. Below 1000px it stacks: title, car, card. A short guide in ruled sections follows; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes. `public/car.webp` is a transparent still of it, shown until the 3D view is ready.
+A full-width blue band with a very large title, the interactive M3 GTR in front of two slashes from its livery, and a white card with the file picker and save location. Below 1000px it stacks: title, car, card. A short guide in ruled sections follows; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes. `src/assets/car.webp` is a transparent still of it, shown until the 3D view is ready.
 
 ## Editor
 Everything is on one page, with no tabs.

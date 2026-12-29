@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import carStill from '../assets/car.webp';
 
 export function Showroom() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -17,7 +18,7 @@ export function Showroom() {
   }, []);
   return (
     <div className="showroom" data-ready={!!reset}>
-      <img src="/car.webp" alt="BMW M3 GTR" draggable={false} />
+      <img src={carStill} alt="BMW M3 GTR" draggable={false} />
       <canvas ref={canvas} tabIndex={reset ? 0 : -1} aria-hidden={!reset}
         aria-label="3D BMW M3 GTR. Drag or use arrow keys to rotate. Home resets the view." />
       {reset && <div className="viewer-actions">
