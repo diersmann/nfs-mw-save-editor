@@ -1,0 +1,6 @@
+"BMW M3 GTR - NFS MW" by Q.SARDOR (https://sketchfab.com/qsardor57913)
+Source: https://sketchfab.com/3d-models/bmw-m3-gtr-nfs-mw-d90658fa572a48d7b4fff084f354bbde
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Changes: scaled, corrupted vertices removed, materials adjusted, compressed for the web.
+
+Unofficial fan project. Not affiliated with or endorsed by EA or BMW.
