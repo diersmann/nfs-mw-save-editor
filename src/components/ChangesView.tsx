@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useEditor } from '../state/EditorContext';
-import { PageHead, SectionHead, fmt, hex, inputBase } from '../components/ui';
+import { PageHead, SectionHead, fmt, hex, inputBase } from './ui';
 
 const hexByte = (b: number) => b.toString(16).toUpperCase().padStart(2, '0');
 const ascii = (b: number) => (b >= 0x20 && b <= 0x7e ? String.fromCharCode(b) : '·');
 const ROW_LIMIT = 400;
 
-export function InspectorView() {
-  const { byteDiffs, profile, patchedChecksum, changes } = useEditor();
+export function ChangesView() {
+  const { game, byteDiffs, profile, checksums, changes } = useEditor();
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -19,28 +19,25 @@ export function InspectorView() {
     );
   }, [byteDiffs, query]);
 
-  // One line per field. The backroom's marker slots are one list in the game, so
-  // every changed slot folds into a single "Backroom markers" line.
+  // One line per field. A game can fold repeated slots into one line, such as
+  // Most Wanted's "Backroom markers".
   const groups = useMemo(() => {
     const map = new Map<string, { label: string; filter: string; first: number; count: number; slots: number[] }>();
     for (const d of byteDiffs) {
-      const marker = /^Junkman \/ Marker Slot #(\d+)$/.exec(d.region);
-      const key = marker ? 'markers' : d.region;
+      const fold = game?.module.foldRegion?.(d.region);
+      const key = fold?.label ?? d.region;
       let g = map.get(key);
       if (!g) {
-        g = marker
-          ? { label: 'Backroom markers', filter: 'Marker Slot', first: d.offset, count: 0, slots: [] }
+        g = fold
+          ? { label: fold.label, filter: fold.filter, first: d.offset, count: 0, slots: [] }
           : { label: d.region, filter: d.region, first: d.offset, count: 0, slots: [] };
         map.set(key, g);
       }
       g.count++;
-      if (marker) {
-        const slot = Number(marker[1]);
-        if (!g.slots.includes(slot)) g.slots.push(slot);
-      }
+      if (fold && !g.slots.includes(fold.slot)) g.slots.push(fold.slot);
     }
     return [...map.values()].sort((a, b) => a.first - b.first);
-  }, [byteDiffs]);
+  }, [byteDiffs, game]);
 
   const slotSummary = (slots: number[]) => {
     if (slots.length === 0) return '';
@@ -51,8 +48,6 @@ export function InspectorView() {
   };
 
   if (!profile) return null;
-
-  const liveMd5 = patchedChecksum?.computedMd5Hex ?? profile.checksum.computedMd5Hex;
 
   return (
     <div>
@@ -78,21 +73,32 @@ export function InspectorView() {
       {!profile.checksum.isValid && <p className="mt-4">Export will also repair the original checksum.</p>}
       <details className="mt-8 border-t border-rule">
         <summary className="cursor-pointer py-4 font-semibold">Technical details · {byteDiffs.length} bytes changed</summary>
-      <section aria-labelledby="md5-h">
-        <SectionHead id="md5-h" title="Checksum" />
-        <dl className="text-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-x-6 py-3 border-b border-rule">
-            <dt className="font-semibold">Original</dt>
-            <dd className="font-mono text-[13px] break-all">{profile.checksum.storedMd5Hex}</dd>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-x-6 py-3 border-b border-rule">
-            <dt className="font-semibold">On export</dt>
-            <dd className="font-mono text-[13px] break-all">
-              <span className={liveMd5 !== profile.checksum.storedMd5Hex ? 'text-delta' : ''}>{liveMd5}</span>
-              <span className="ml-3 font-sans font-semibold text-ok">Valid</span>
-            </dd>
-          </div>
-        </dl>
+      <section aria-labelledby="checksum-h">
+        <SectionHead id="checksum-h" title="Checksum" />
+        <table className="w-full text-sm text-left">
+          <thead className="border-b border-rule-2 text-[13px] text-mute">
+            <tr>
+              <th className="py-2 pr-3 font-semibold"><span className="sr-only">Checksum</span></th>
+              <th className="py-2 pr-3 font-semibold">Original</th>
+              <th className="py-2 font-semibold">On export</th>
+            </tr>
+          </thead>
+          <tbody>
+            {checksums.original.map(({ label, stored }, i) => {
+              const after = checksums.patched[i]?.computed ?? stored;
+              return (
+                <tr key={label} className="border-b border-rule">
+                  <th scope="row" className="py-3 pr-3 font-semibold whitespace-nowrap">{label}</th>
+                  <td className="py-3 pr-3 font-mono text-[13px] break-all">{stored}</td>
+                  <td className="py-3 font-mono text-[13px] break-all">
+                    <span className={after !== stored ? 'text-delta' : ''}>{after}</span>
+                    <span className="ml-3 font-sans font-semibold text-ok">Valid</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </section>
 
       {byteDiffs.length > 0 && (

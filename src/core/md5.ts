@@ -1,11 +1,3 @@
-import {
-  MD5_DATA_END,
-  MD5_DATA_START,
-  MD5_HASH_LENGTH,
-  MD5_HASH_OFFSET,
-} from './constants';
-import type { ChecksumInfo } from './types';
-
 const S = [
   7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
   5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20, 5,  9, 14, 20,
@@ -99,26 +91,4 @@ export function bytesToHex(bytes: Uint8Array): string {
     hex += bytes[i].toString(16).padStart(2, '0');
   }
   return hex;
-}
-
-export function computeSaveMd5(buffer: Uint8Array): Uint8Array {
-  return md5(buffer.subarray(MD5_DATA_START, MD5_DATA_END));
-}
-
-export function verifySaveChecksum(buffer: Uint8Array): ChecksumInfo {
-  const stored = buffer.subarray(MD5_HASH_OFFSET, MD5_HASH_OFFSET + MD5_HASH_LENGTH);
-  const computed = computeSaveMd5(buffer);
-  const storedMd5Hex = bytesToHex(stored);
-  const computedMd5Hex = bytesToHex(computed);
-  return {
-    storedMd5Hex,
-    computedMd5Hex,
-    isValid: storedMd5Hex === computedMd5Hex,
-  };
-}
-
-export function repairSaveChecksum(buffer: Uint8Array): Uint8Array {
-  const computed = computeSaveMd5(buffer);
-  buffer.set(computed, MD5_HASH_OFFSET);
-  return computed;
 }

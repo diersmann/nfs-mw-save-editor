@@ -1,11 +1,14 @@
 import { Check } from 'lucide-react';
-import { BLACKLIST_ROSTER } from '../core/constants';
-import { useEditor } from '../state/EditorContext';
-import { Delta, PageHead, SectionHead, fmt, selectBase } from '../components/ui';
+import { BLACKLIST_ROSTER } from '../constants';
+import { getTotalBounty } from '../parser';
+import type { SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
+import { Delta, PageHead, SectionHead, fmt, selectBase } from '../../../components/ui';
 
 export function BlacklistView() {
-  const { profile, initialProfile, totalBounty, updateProfile } = useEditor();
+  const { profile, initialProfile, updateProfile } = useEditor<SaveProfile>();
   if (!profile) return null;
+  const totalBounty = getTotalBounty(profile);
 
   const current = profile.currentBlacklistRank;
   const setCurrentRank = (rank: number) => {

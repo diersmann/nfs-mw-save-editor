@@ -1,12 +1,28 @@
-import { LandingGuide } from '../components/LandingGuide';
-import { Showroom } from '../components/Showroom';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useEditor } from '../state/EditorContext';
-import { Button, Notice } from '../components/ui';
+import { Button, Notice } from './ui';
 
-export function DropzoneView() {
-  const { loadFile, loadDemo, loadError } = useEditor();
+/** The opening screen every page shares: a visual or intro on one side, the file picker on the other. */
+export function Landing({
+  title,
+  intro,
+  aside,
+  onDemo,
+  help,
+  children,
+}: {
+  title: string;
+  intro: string;
+  /** Fills the wide column. */
+  aside: ReactNode;
+  onDemo?: () => void;
+  /** Sits under the file picker. */
+  help: ReactNode;
+  /** The guide below the opening screen. */
+  children?: ReactNode;
+}) {
+  const { loadFile, loadError } = useEditor();
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -32,12 +48,10 @@ export function DropzoneView() {
       }}
     >
       <main className="launch">
-        <Showroom />
+        {aside}
         <div>
-          <h1>NFS Most Wanted (2005) save editor</h1>
-          <p className="mt-3 mb-7 text-ink-2 leading-relaxed">
-            Change your cash, cars, bounty and Blacklist progress, then export a new copy. Free, for the PC version, v1.3 or Black Edition.
-          </p>
+          <h1>{title}</h1>
+          <p className="mt-3 mb-7 text-ink-2 leading-relaxed">{intro}</p>
           {loadError && (
             <div className="mb-4">
               <Notice tone="error" icon={<AlertTriangle className="w-4 h-4 text-delta" aria-hidden />}>
@@ -60,29 +74,34 @@ export function DropzoneView() {
                 e.target.value = '';
               }}
               className="hidden"
-              aria-label="Choose your NFS Most Wanted save file"
+              aria-label="Choose your save file"
             />
             <p className="font-semibold">{isDragging ? 'Drop to open' : 'Drop your save file here'}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <Button variant="primary" onClick={() => inputRef.current?.click()}>
                 Choose save file
               </Button>
-              <Button variant="secondary" onClick={loadDemo}>
-                Try a demo
-              </Button>
+              {onDemo && (
+                <Button variant="secondary" onClick={onDemo}>
+                  Try a demo
+                </Button>
+              )}
             </div>
           </div>
-
-          <h2 className="mt-7 text-sm font-semibold">Where to find it</h2>
-          <p className="mt-1 text-sm leading-relaxed text-mute">
-            Documents\<wbr />NFS Most Wanted\<wbr />your alias. The save has the same name as that folder and no file extension.
-          </p>
-          <p className="mt-4 text-sm leading-relaxed text-mute">
-            Files stay on your device. Export downloads a copy.
-          </p>
+          {help}
         </div>
       </main>
-      <LandingGuide />
+      {children}
     </div>
+  );
+}
+
+export function WhereToFind({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <h2 className="mt-7 text-sm font-semibold">Where to find it</h2>
+      <p className="mt-1 text-sm leading-relaxed text-mute">{children}</p>
+      <p className="mt-4 text-sm leading-relaxed text-mute">Files stay on your device. Export downloads a copy.</p>
+    </>
   );
 }

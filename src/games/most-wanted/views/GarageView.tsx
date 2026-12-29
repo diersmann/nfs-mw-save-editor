@@ -10,9 +10,9 @@ import {
   PERF_CATEGORIES,
   PERF_TIER_LABELS,
   PURSUIT_MAX_SLOTS,
-} from '../core/constants';
-import type { CarPerformance, GarageCar } from '../core/types';
-import { useEditor } from '../state/EditorContext';
+} from '../constants';
+import type { CarPerformance, GarageCar, SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
 import {
   Button,
   Delta,
@@ -26,7 +26,7 @@ import {
   fmt,
   inputBase,
   selectBase,
-} from '../components/ui';
+} from '../../../components/ui';
 
 function countJunkmanBits(mask: number): number {
   let count = 0;
@@ -46,7 +46,7 @@ const FLAG_OPTIONS = [
 ];
 
 export function GarageView() {
-  const { profile, initialProfile, updateProfile } = useEditor();
+  const { profile, initialProfile, updateProfile } = useEditor<SaveProfile>();
   const [filter, setFilter] = useState<GarageFilter>('all');
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [modelQuery, setModelQuery] = useState('');

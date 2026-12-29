@@ -1,3 +1,5 @@
+import type { GameParseResult } from '../types';
+
 export type CarPlacement = 'career' | 'my_cars' | 'pink_slip' | 'bonus' | 'other';
 
 export interface PursuitStats {
@@ -71,13 +73,4 @@ export interface SaveProfile {
   markers: RewardMarkerEntry[];
 }
 
-export interface ByteDiffEntry {
-  offset: number;
-  originalByte: number;
-  patchedByte: number;
-  region: string;
-}
-
-export type ParseResult =
-  | { ok: true; profile: SaveProfile; warnings: string[] }
-  | { ok: false; error: string; details?: string };
+export type ParseResult = GameParseResult<SaveProfile>;

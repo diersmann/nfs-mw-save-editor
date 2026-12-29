@@ -2,10 +2,12 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 
-/** The opening screen as HTML. Used only at build time by scripts/prerender.mjs. */
-export const render = () =>
+export { PAGES, SITE_NAME } from './site';
+
+/** A page's opening screen as HTML. Used only at build time by scripts/prerender.mjs. */
+export const render = (path: string) =>
   renderToString(
     <StrictMode>
-      <App />
+      <App path={path} />
     </StrictMode>,
   );

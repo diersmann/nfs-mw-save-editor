@@ -1,36 +1,40 @@
-import { Spotlight } from './components/Spotlight';
 import { AppShell } from './components/AppShell';
+import { ChangesView } from './components/ChangesView';
+import { Spotlight } from './components/Spotlight';
+import type { GameId } from './games/registry';
+import { HomePage } from './pages/HomePage';
+import { MostWantedPage } from './pages/MostWantedPage';
+import { Underground2Page } from './pages/Underground2Page';
+import { pageFor } from './site';
 import { EditorProvider, useEditor } from './state/EditorContext';
-import { BlacklistView } from './views/BlacklistView';
-import { DropzoneView } from './views/DropzoneView';
-import { GarageView } from './views/GarageView';
-import { InspectorView } from './views/InspectorView';
-import { MarkersView } from './views/MarkersView';
-import { ProfileView } from './views/ProfileView';
 
-function EditorRouter() {
-  const { profile, activeTab } = useEditor();
+const GAME_PAGES: Record<GameId, React.ComponentType> = {
+  'most-wanted': MostWantedPage,
+  'underground-2': Underground2Page,
+};
 
-  if (!profile) {
-    return <DropzoneView />;
+function EditorRouter({ page }: { page: GameId | null }) {
+  const { game, activeTab } = useEditor();
+
+  if (!game) {
+    const Page = page ? GAME_PAGES[page] : HomePage;
+    return <Page />;
   }
 
+  const View = game.module.tabs.find((tab) => tab.id === activeTab)?.View ?? ChangesView;
   return (
     <AppShell>
-      {activeTab === 'profile' && <ProfileView />}
-      {activeTab === 'garage' && <GarageView />}
-      {activeTab === 'markers' && <MarkersView />}
-      {activeTab === 'blacklist' && <BlacklistView />}
-      {activeTab === 'inspector' && <InspectorView />}
+      <View />
     </AppShell>
   );
 }
 
-export function App() {
+export function App({ path }: { path: string }) {
+  const page = pageFor(path).game;
   return (
-    <EditorProvider>
+    <EditorProvider page={page}>
       <Spotlight />
-      <EditorRouter />
+      <EditorRouter page={page} />
     </EditorProvider>
   );
 }

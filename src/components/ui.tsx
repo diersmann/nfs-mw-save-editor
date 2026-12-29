@@ -241,12 +241,15 @@ export function Segmented<T extends string | number>({
   label: string;
   size?: 'sm' | 'md';
 }) {
+  const selected = options.findIndex((o) => o.value === value);
   return (
     <div role="radiogroup" aria-label={label} className="segments" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
-      <span aria-hidden className="segment-indicator" style={{
-        width: `calc((100% - 6px) / ${options.length})`,
-        transform: `translateX(${options.findIndex(o => o.value === value) * 100}%)`,
-      }} />
+      {selected >= 0 && (
+        <span aria-hidden className="segment-indicator" style={{
+          width: `calc((100% - 6px) / ${options.length})`,
+          transform: `translateX(${selected * 100}%)`,
+        }} />
+      )}
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -255,7 +258,7 @@ export function Segmented<T extends string | number>({
             type="button"
             role="radio"
             aria-checked={on}
-            tabIndex={on ? 0 : -1}
+            tabIndex={on || (selected < 0 && i === 0) ? 0 : -1}
             title={o.title}
             onClick={() => onChange(o.value)}
             onKeyDown={event => {

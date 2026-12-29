@@ -1,5 +1,7 @@
+import { GameList } from '../components/GameList';
+
 /** What the editor does and how to use it, for people (and search engines) new to the page. */
-export function LandingGuide() {
+export function MostWantedGuide() {
   return (
     <div className="guide">
       <section aria-labelledby="edit-h">
@@ -62,6 +64,11 @@ export function LandingGuide() {
             <p>No. The editor runs in your browser and the file stays on your device. There is no account.</p>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="more-h">
+        <h2 id="more-h">Other games</h2>
+        <GameList except="most-wanted" />
       </section>
 
       <footer>

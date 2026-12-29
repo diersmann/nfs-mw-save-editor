@@ -1,9 +1,9 @@
 import { ArrowRight, Minus, Plus } from 'lucide-react';
-import { MARKER_CATALOG, REWARD_MARKER_MAX_SLOTS } from '../core/constants';
-import { getUsedMarkerSlots } from '../core/parser';
-import type { MarkerCategory, RewardMarkerEntry } from '../core/types';
-import { useEditor } from '../state/EditorContext';
-import { Button, Delta, PageHead, SectionHead, focusRing } from '../components/ui';
+import { MARKER_CATALOG, REWARD_MARKER_MAX_SLOTS } from '../constants';
+import { getUsedMarkerSlots } from '../parser';
+import type { MarkerCategory, RewardMarkerEntry, SaveProfile } from '../types';
+import { useEditor } from '../../../state/EditorContext';
+import { Button, Delta, PageHead, SectionHead, focusRing } from '../../../components/ui';
 
 const PERFORMANCE_IDS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -16,7 +16,7 @@ const CATEGORY_SECTIONS: Array<{ id: MarkerCategory; title: string }> = [
 const stepButton = `w-8 h-8 inline-flex items-center justify-center border border-rule-2 bg-sheet text-ink hover:border-ink disabled:opacity-30 disabled:pointer-events-none transition-colors duration-150 ${focusRing}`;
 
 export function MarkersView() {
-  const { profile, initialProfile, updateProfile, setActiveTab } = useEditor();
+  const { profile, initialProfile, updateProfile, setActiveTab } = useEditor<SaveProfile>();
   if (!profile) return null;
 
   const qtyByType = new Map<number, number>(profile.markers.map((m) => [m.typeId, m.quantity]));

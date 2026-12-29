@@ -262,6 +262,29 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ink
 .viewer-actions button { display: grid; place-items: center; width: 34px; height: 34px; }
 .viewer-actions button:hover { color: var(--color-ink); }
 
+/* Without a car, the wide column holds text */
+.launch-facts h2 { font-size: 24px; font-weight: 700; letter-spacing: -.015em; }
+.launch-facts dl { margin-top: 12px; }
+.launch-facts dl > div { padding-block: 16px; border-bottom: 1px solid var(--color-rule); }
+.launch-facts dt { font-weight: 600; }
+.launch-facts dd { margin-top: 4px; max-width: 60ch; line-height: 1.625; color: var(--color-ink-2); }
+
+.game-list { border-top: 1px solid var(--color-rule); }
+.game-list a {
+  display: block;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--color-rule);
+  text-decoration: none;
+}
+.game-list a:hover .game-name { text-decoration: underline; }
+.game-list a:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.game-list span { display: block; }
+.game-list .game-name { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.game-list .game-name span { display: inline; font-weight: 400; color: var(--color-mute); }
+.game-list .game-summary { margin-top: 4px; line-height: 1.625; color: var(--color-ink-2); }
+.launch-games .game-list a { padding-block: 28px; }
+.launch-games .game-name { font-size: clamp(28px, 3.4vw, 44px); letter-spacing: -.025em; line-height: 1.1; }
+
 /* Below the opening screen */
 .guide {
   width: min(1320px, 100% - 2 * clamp(20px, 4vw, 56px));
@@ -301,6 +324,8 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ink
 .guide footer p { color: inherit; }
 .guide a { text-decoration: underline; }
 .guide a:hover { color: var(--color-ink); }
+.guide .game-list li { max-width: none; }
+.guide .game-list a { text-decoration: none; }
 .guide a:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
 /* Editor */
@@ -353,6 +378,8 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--color-ink
   .guide section { grid-template-columns: minmax(0, 1fr); padding-block: 36px; }
   .launch { min-height: 0; grid-template-columns: minmax(0, 1fr); max-width: 520px; gap: 20px; padding-block: 20px 36px; align-content: start; }
   .showroom { height: clamp(210px, 62vw, 340px); }
+  .launch > :is(.launch-games, .launch-facts) { order: 1; margin-top: 12px; }
+  .launch-games .game-list a { padding-block: 18px; }
 }
 @media (width < 640px) {
   .guide dl { grid-template-columns: minmax(0, 1fr); }

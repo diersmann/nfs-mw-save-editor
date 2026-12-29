@@ -1,5 +1,5 @@
 ---
-name: MW Save Editor
+name: NFS Classics Save Editor
 description: A neutral charcoal workspace. White marks the main action, amber marks what you changed.
 colors:
   paper: "#141416"
@@ -20,13 +20,15 @@ colors:
   ok-wash: "#1C3226"
 ---
 
-# MW Save Editor
+# NFS Classics Save Editor
 
-## Import
-The interactive race coupe sits beside the title, file picker and save location. Below 960px it moves above them. Further down, a short guide in ruled sections covers what can be changed, how to do it and common questions; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes.
+## Home and game pages
+The home page lists the supported games as ruled rows and accepts a save from any of them. Each game has its own page with its save location, guide and demo. Only the Most Wanted page shows the car.
+
+On that page, the interactive race coupe sits beside the title, file picker and save location. Below 960px it moves above them. Further down, a short guide in ruled sections covers what can be changed, how to do it and common questions; keep it below the file picker. The car is a supplied model, prepared by `scripts/car.py` without design changes.
 
 ## Editor
-Content sits directly on the page background. No cards, gradients or nested panels; group with space, headings and hairline rules. Keep Export reachable in the sticky header. Below 1280px, navigation gets its own row. Career figures are one plain row under the header.
+Tabs and career figures come from the game's module; the shell, Changes tab and export are shared. Content sits directly on the page background. No cards, gradients or nested panels; group with space, headings and hairline rules. Keep Export reachable in the sticky header. Below 1280px, navigation gets its own row. Career figures are one plain row under the header.
 
 Use Archivo for everything, with tabular numerals for figures. JetBrains Mono is only for bytes, offsets and hashes. Labels are sentence case. Use icons only where they carry meaning a label does not.
 
