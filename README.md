@@ -6,18 +6,22 @@ Edit your *Need for Speed: Most Wanted* (2005) PC save in the browser. Change yo
 
 **[nfs.diersmann.eu](https://nfs.diersmann.eu)**
 
-![Opening screen with a 3D BMW M3 GTR and a drop area for the save file](docs/opening-screen.webp)
+![Opening screen with a 3D BMW M3 GTR and a card for opening the save file](docs/opening-screen.webp)
 
 ## What you can change
 
-- **Profile:** alias and cash
-- **Garage:** add cars, swap models, set performance parts, and edit bounty, heat, impound strikes, escapes and busts for each car
-- **Markers:** Junkman parts, visual parts, and police and bonus markers in the backroom
-- **Blacklist:** your current rival, from #15 to #1
+- **Blacklist:** your current rival, and your race wins and milestones for each of the 15
+- **Cash and alias**
+- **Backroom:** Junkman parts, visual parts, and police and bonus markers
+- **Cars:** add cars, swap models, set performance parts, and edit bounty, heat, impound strikes, escapes and busts for each car
 
-The Changes tab lists the old and new value of every edit. Bytes the editor doesn't understand are kept as they were, and the checksum is recalculated on export. It can also repair a save that the game rejects because of a wrong checksum.
+Shortcuts cover the common jobs, like adding a Junkman set, maxing out every car, or completing everything a rival asks for. You can undo any of them.
 
-![Garage tab showing three cars and the selected car's pursuit record and parts](docs/garage.webp)
+![The editor: the Blacklist on the left, and what you still need for Webster, cash, backroom and cars on the right](docs/editor.webp)
+
+You can see the old and new value of every edit before you export. Bytes the editor doesn't understand are kept as they were, and the checksum is recalculated on export. It can also repair a save that the game rejects because of a wrong checksum.
+
+![A car's panel with its upgrades, Junkman parts and pursuit record](docs/car.webp)
 
 ## Edit a save
 
@@ -66,7 +70,9 @@ The code is available under the [MIT License](LICENSE). The 3D car, images of it
 
 The 3D car is based on ["BMW M3 GTR - NFS MW"](https://sketchfab.com/3d-models/bmw-m3-gtr-nfs-mw-d90658fa572a48d7b4fff084f354bbde) by Q.SARDOR, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [model-credits.txt](public/model-credits.txt) for the changes.
 
-The fonts are [Archivo](https://github.com/Omnibus-Type/Archivo) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the [SIL Open Font License 1.1](https://openfontlicense.org).
+The fonts are [Archivo](https://github.com/Omnibus-Type/Archivo), [Big Shoulders](https://github.com/xotypeco/big_shoulders) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), all under the [SIL Open Font License 1.1](https://openfontlicense.org).
+
+Which races count towards each rival was checked against the list in [sprintstate/nfs-mw-save-editor](https://github.com/sprintstate/nfs-mw-save-editor). The save layout for race wins and milestones comes from the [nfsmw](https://github.com/dbalatoni13/nfsmw) and [reNFSMW](https://github.com/Romalu86/reNFSMW) decompilation projects.
 
 Unofficial fan project. Not affiliated with or endorsed by EA or BMW.
 

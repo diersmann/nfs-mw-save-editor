@@ -1,176 +1,24 @@
 import React, { useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
 
 export const fmt = (n: number) => n.toLocaleString('en-US');
+export const money = (n: number) => '$' + fmt(n);
 export const hex = (n: number, pad = 4) => `0x${n.toString(16).toUpperCase().padStart(pad, '0')}`;
 
-export const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
-
-type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
-type ButtonSize = 'sm' | 'md';
-
-const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-ink text-paper border-ink hover:bg-ink-2 hover:border-ink-2',
-  secondary:
-    'bg-sheet text-ink border-rule-2 hover:bg-band active:bg-rule',
-  quiet:
-    'bg-transparent text-ink border-transparent hover:bg-band active:bg-rule',
-  danger:
-    'bg-sheet text-delta border-rule-2 hover:border-delta hover:bg-delta-wash',
-};
-
-const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-2.5 text-[13px] gap-1.5',
-  md: 'h-9 px-3.5 text-sm gap-2',
-};
-
+/** primary: the one thing to do here. export: leaves the page with a file. link: reads as text. */
 export function Button({
-  variant = 'secondary',
-  size = 'md',
+  variant = 'plain',
   className = '',
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={`inline-flex items-center justify-center whitespace-nowrap border font-semibold transition-colors duration-150 ease-out disabled:opacity-40 disabled:pointer-events-none ${focusRing} ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
-    />
-  );
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'plain' | 'primary' | 'export' | 'link' }) {
+  return <button type="button" {...props} className={`${variant === 'link' ? 'link' : `btn btn-${variant}`} ${className}`} />;
 }
 
-/**
- * The signature move: a changed figure carries its difference in amber, in the
- * same column rhythm as the figure itself. Numbers show a signed delta;
- * anything else shows what it was.
- */
-export function Delta({
-  from,
-  to,
-  format = fmt,
-  mode = 'signed',
-  className = '',
-}: {
-  from: number | string | null | undefined;
-  to: number | string | null | undefined;
-  format?: (n: number) => string;
-  mode?: 'signed' | 'was' | 'both';
-  className?: string;
-}) {
-  if (from === undefined || from === null || from === to) return null;
-  let text: string;
-  if (mode !== 'was' && typeof from === 'number' && typeof to === 'number') {
-    const d = to - from;
-    text = `${d > 0 ? '+' : '−'}${format(Math.abs(d))}`;
-    if (mode === 'both') {
-      return (
-        <span key={String(to)} className={`delta-in inline-flex items-baseline gap-2.5 tnum text-[13px] whitespace-nowrap ${className}`}>
-          <span className="text-delta">{text}</span>
-          <span className="text-mute">
-            was <span className="line-through decoration-1">{format(from)}</span>
-          </span>
-        </span>
-      );
-    }
-  } else {
-    text = `was ${typeof from === 'number' ? format(from) : from || '(empty)'}`;
-  }
-  return (
-    <span
-      key={String(to)}
-      className={`delta-in tnum text-[13px] text-delta whitespace-nowrap ${className}`}
-    >
-      {text}
-    </span>
-  );
+/** The change marker: what a value was in the file that was opened. */
+export function Was<T extends number | string>({ from, to, format }: { from: T | undefined; to: T; format?: (v: T) => string }) {
+  if (from === undefined || from === to) return null;
+  return <span className="was">was {format ? format(from) : typeof from === 'number' ? fmt(from) : from || 'empty'}</span>;
 }
-
-export function PageHead({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description?: React.ReactNode;
-  actions?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-8 pb-7">
-      <div className="min-w-0">
-        <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.015em] text-balance">{title}</h1>
-        {description && (
-          <p className="mt-2 text-[15px] leading-relaxed text-mute max-w-[68ch]">{description}</p>
-        )}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
-  );
-}
-
-/** A ruled section heading. */
-export function SectionHead({
-  title,
-  meta,
-  actions,
-  id,
-}: {
-  title: string;
-  meta?: React.ReactNode;
-  actions?: React.ReactNode;
-  id?: string;
-}) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-rule-2 pb-2.5">
-      <div className="flex items-baseline gap-3 min-w-0">
-        <h2 id={id} className="text-base font-semibold text-ink">
-          {title}
-        </h2>
-        {meta && <span className="text-[13px] text-mute">{meta}</span>}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-1.5">{actions}</div>}
-    </div>
-  );
-}
-
-/** One ruled row of a form sheet: label and byte location, the control, then its delta. */
-export function FieldRow({
-  label,
-  htmlFor,
-  meta,
-  children,
-  delta,
-  note,
-}: {
-  label: string;
-  htmlFor?: string;
-  meta?: React.ReactNode;
-  children: React.ReactNode;
-  delta?: React.ReactNode;
-  note?: React.ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-x-6 gap-y-2 py-4 border-b border-rule">
-      <div>
-        <label htmlFor={htmlFor} className="block text-[15px] font-semibold">
-          {label}
-        </label>
-        {meta && <div className="mt-0.5 text-xs text-mute">{meta}</div>}
-      </div>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {children}
-          {delta}
-        </div>
-        {note && <div className="mt-2 text-[13px] leading-snug">{note}</div>}
-      </div>
-    </div>
-  );
-}
-
-export const inputBase = `h-9 bg-sheet border border-rule-2 px-2.5 text-[15px] text-ink placeholder:text-mute hover:border-mute focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors duration-150`;
-
-export const selectBase = `${inputBase} pr-8 appearance-none`;
 
 /**
  * A figure field: shows grouped digits (10,000,000) at rest, keeps what you type
@@ -179,28 +27,32 @@ export const selectBase = `${inputBase} pr-8 appearance-none`;
 export function NumberInput({
   value,
   onChange,
-  min = 0,
   max,
-  className = 'w-40',
+  className = 'field',
   ...rest
-}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'type'> & {
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'type' | 'max'> & {
   value: number;
+  max: number;
   onChange: (n: number) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const clamp = (n: number) => Math.max(min as number, max !== undefined ? Math.min(Number(max), n) : n);
+  const clamp = (n: number) => Math.max(0, Math.min(max, n));
+  const strip = (text: string) => text.replace(/[,\s$]/g, '');
+  // A button or Undo can change the value under a draft; the value wins.
+  const shown = draft !== null && Number(strip(draft)) === value ? draft : fmt(value);
   return (
     <input
       type="text"
       inputMode="numeric"
       autoComplete="off"
-      value={draft ?? fmt(value)}
+      value={shown}
       onBlur={() => setDraft(null)}
       onChange={(e) => {
-        const digits = e.target.value.replace(/[,\s$]/g, '');
+        const digits = strip(e.target.value);
         if (!/^\d*$/.test(digits)) return;
-        setDraft(digits && Number(digits) !== clamp(Number(digits)) ? fmt(clamp(Number(digits))) : e.target.value);
-        onChange(clamp(digits === '' ? 0 : Number(digits)));
+        const n = Number(digits);
+        setDraft(digits && n !== clamp(n) ? fmt(clamp(n)) : e.target.value);
+        onChange(clamp(n));
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.currentTarget.blur();
@@ -212,91 +64,68 @@ export function NumberInput({
         }
       }}
       {...rest}
-      className={`${inputBase} tnum text-right ${className}`}
+      className={className}
     />
   );
 }
 
-/** Small chip-style preset ("+$1M") that sits beside a figure. */
-export function Preset(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Stepper({ label, value, max, onChange }: {
+  label: string;
+  value: number;
+  max: number;
+  onChange: (n: number) => void;
+}) {
   return (
-    <button
-      type="button"
-      {...props}
-      className={`h-7 px-2 border border-rule-2 bg-sheet tnum text-xs text-ink hover:border-ink transition-colors duration-150 disabled:opacity-40 disabled:pointer-events-none ${focusRing}`}
-    />
+    <div className="stepper" role="group" aria-label={label}>
+      <button type="button" aria-label={`${label}: one less`} disabled={value <= 0} onClick={() => onChange(value - 1)}>
+        <Minus size={16} aria-hidden />
+      </button>
+      <NumberInput aria-label={label} value={value} max={max} onChange={onChange} className="" />
+      <button type="button" aria-label={`${label}: one more`} disabled={value >= max} onClick={() => onChange(value + 1)}>
+        <Plus size={16} aria-hidden />
+      </button>
+    </div>
   );
 }
 
-export function Segmented<T extends string | number>({
-  options,
-  value,
-  onChange,
-  label,
-  size = 'md',
-}: {
+/** One choice from a short row. `fill` also tints everything before it, for levels that build up. */
+export function Segments<T extends string | number>({ label, options, value, onChange, fill = false }: {
+  label: string;
   options: Array<{ value: T; label: string; title?: string }>;
   value: T;
   onChange: (v: T) => void;
-  label: string;
-  size?: 'sm' | 'md';
+  fill?: boolean;
 }) {
+  const at = options.findIndex((o) => o.value === value);
   return (
-    <div role="radiogroup" aria-label={label} className="segments" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
-      <span aria-hidden className="segment-indicator" style={{
-        width: `calc((100% - 6px) / ${options.length})`,
-        transform: `translateX(${options.findIndex(o => o.value === value) * 100}%)`,
-      }} />
-      {options.map((o, i) => {
-        const on = o.value === value;
-        return (
-          <button
-            key={String(o.value)}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            tabIndex={on ? 0 : -1}
-            title={o.title}
-            onClick={() => onChange(o.value)}
-            onKeyDown={event => {
-              const next = ['ArrowRight', 'ArrowDown'].includes(event.key);
-              if (!next && !['ArrowLeft', 'ArrowUp'].includes(event.key)) return;
-              event.preventDefault();
-              const index = (i + (next ? 1 : -1) + options.length) % options.length;
-              event.currentTarget.parentElement?.querySelectorAll('button')[index].focus();
-              onChange(options[index].value);
-            }}
-            className={size === 'sm' ? 'text-xs' : 'text-sm'}
-          >
-            {o.label}
-          </button>
-        );
-      })}
+    <div role="radiogroup" aria-label={label} className="segments">
+      {options.map((o, i) => (
+        <button
+          key={String(o.value)}
+          type="button"
+          role="radio"
+          aria-checked={i === at}
+          tabIndex={i === Math.max(at, 0) ? 0 : -1}
+          title={o.title}
+          aria-label={o.title ? `${o.label}, ${o.title}` : undefined}
+          className={fill && i > 0 && i < at ? 'filled' : ''}
+          onClick={() => onChange(o.value)}
+          onKeyDown={(event) => {
+            const next = ['ArrowRight', 'ArrowDown'].includes(event.key);
+            if (!next && !['ArrowLeft', 'ArrowUp'].includes(event.key)) return;
+            event.preventDefault();
+            const index = (i + (next ? 1 : -1) + options.length) % options.length;
+            event.currentTarget.parentElement?.querySelectorAll('button')[index].focus();
+            onChange(options[index].value);
+          }}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-export function Notice({
-  tone,
-  children,
-  icon,
-}: {
-  tone: 'warn' | 'error' | 'ok';
-  children: React.ReactNode;
-  icon?: React.ReactNode;
-}) {
-  const tones = {
-    warn: 'bg-band border-ink text-ink',
-    error: 'bg-delta-wash border-delta text-ink',
-    ok: 'bg-ok-wash border-ok text-ink',
-  };
-  return (
-    <div
-      role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm leading-snug ${tones[tone]}`}
-    >
-      {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
-      <div className="min-w-0 space-y-1">{children}</div>
-    </div>
-  );
+export function Notice({ tone, children }: { tone: 'info' | 'error'; children: React.ReactNode }) {
+  return <div role={tone === 'error' ? 'alert' : 'status'} className={`notice notice-${tone}`}>{children}</div>;
 }

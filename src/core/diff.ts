@@ -21,6 +21,7 @@ import {
   REWARD_MARKER_STRIDE,
   REWARD_MARKERS_OFFSET,
 } from './constants';
+import { GAME_SECTION_END, GAME_SECTION_OFFSET, RACE_STRIDE, RACE_TABLE_OFFSET, RACE_TABLE_SLOTS } from './progress';
 import type { ByteDiffEntry } from './types';
 
 export function labelOffsetRegion(offset: number): string {
@@ -32,6 +33,11 @@ export function labelOffsetRegion(offset: number): string {
   }
   if (offset >= CASH_OFFSET && offset < CASH_OFFSET + 4) {
     return 'Profile Cash';
+  }
+  if (offset >= GAME_SECTION_OFFSET && offset < GAME_SECTION_OFFSET + 16) return 'Career Data Checksum';
+  if (offset >= GAME_SECTION_OFFSET && offset < GAME_SECTION_END) return 'Milestones and Rival Totals';
+  if (offset >= RACE_TABLE_OFFSET && offset < RACE_TABLE_OFFSET + RACE_TABLE_SLOTS * RACE_STRIDE) {
+    return `Race Record #${Math.floor((offset - RACE_TABLE_OFFSET) / RACE_STRIDE) + 1}`;
   }
   if (
     offset >= REWARD_MARKERS_OFFSET &&
